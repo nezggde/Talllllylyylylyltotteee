@@ -1,0 +1,5 @@
+Tally Tote — Future-Clear
+Product build: 2.0.0
+Release date: 2026-12-26
+Purchase model: English-only, 200,000 synthetic training sentences; 12,000 held-out synthetic validation sentences.
+Runtime: local browser inference; no third-party purchase inference API.

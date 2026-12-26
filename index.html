@@ -1,0 +1,1807 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="#071a2c" name="theme-color"/>
+<meta content="TallyTote turns everyday shopping into a clear, organized list with simple spending insights." name="description"/>
+<title>TallyTote — Your shopping, in order</title>
+<link href="manifest.webmanifest" rel="manifest"/>
+<link href="icon.svg" rel="icon" type="image/svg+xml"/><link href="icon-192.png" rel="apple-touch-icon"/>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f6f0;
+      --surface: #ffffff;
+      --surface-soft: #eef2e9;
+      --surface-deep: #e5ebdf;
+      --ink: #1b2b23;
+      --muted: #78847b;
+      --line: #e6ebe3;
+      --green: #285b43;
+      --green-deep: #1d4633;
+      --green-soft: #e5efe7;
+      --lime: #cce77a;
+      --lime-deep: #a9cc53;
+      --orange: #e99b69;
+      --red: #bd6556;
+      --shadow: 0 20px 60px rgba(38, 63, 47, .09);
+      --shadow-soft: 0 8px 26px rgba(38, 63, 47, .06);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font); }
+    body { min-height: 100svh; -webkit-font-smoothing: antialiased; }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid rgba(169, 204, 83, .8); outline-offset: 2px; }
+    .app-shell { width: min(1180px, 100%); min-height: 100svh; margin: 0 auto; padding: 0 34px 22px; display: flex; flex-direction: column; }
+    .topbar { height: 86px; display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; border: 0; padding: 0; background: transparent; color: inherit; text-align: left; }
+    .brand-mark { width: 42px; height: 42px; border-radius: 14px; background: var(--green); display: grid; place-items: center; box-shadow: 0 8px 18px rgba(40, 91, 67, .18); }
+    .brand-mark svg { width: 25px; height: 25px; }
+    .brand-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-width: 0; }
+    .brand-name { display: block; font-size: 21px; line-height: 1; letter-spacing: -.8px; font-weight: 820; }
+    .brand-tag { display: block; color: var(--muted); font-size: 9px; line-height: 1.15; letter-spacing: 1.35px; text-transform: uppercase; font-weight: 750; margin: 0; white-space: nowrap; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .install-app-btn { display:inline-flex; align-items:center; gap:6px; border:1px solid #d8e4d5; border-radius:999px; padding:8px 11px; background:#fff; color:var(--green); font-size:10px; font-weight:850; box-shadow:0 4px 12px rgba(38,63,47,.045); transition:transform .18s, background .18s, border-color .18s; }
+    .install-app-btn svg { width:14px; height:14px; }
+    .install-app-btn:hover { background:var(--green-soft); border-color:#bdd0bd; transform:translateY(-1px); }
+    .install-app-btn[hidden] { display:none; }
+    .date-pill { border: 1px solid var(--line); background: rgba(255,255,255,.78); color: var(--muted); border-radius: 999px; padding: 10px 14px; font-size: 12px; font-weight: 700; }
+    .screen-stage { position: relative; flex: 1 1 auto; height: calc(100svh - 170px); min-height: 650px; max-height: 1100px; overflow: hidden; }
+    .screen { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding: 4px 2px 112px; opacity: 0; visibility: hidden; pointer-events: none; transform: translate3d(0,0,0); transition: transform 320ms cubic-bezier(.2,.75,.25,1), opacity 240ms ease-out; will-change: transform, opacity; scrollbar-width: thin; scrollbar-color: #d8e0d4 transparent; backface-visibility: hidden; }
+    .screen.active { opacity: 1; visibility: visible; pointer-events: auto; transform: translate3d(0,0,0); z-index: 2; }
+    .screen.enter-from-right { opacity: 0; visibility: visible; transform: translate3d(28px,0,0); z-index: 1; }
+    .screen.enter-from-left { opacity: 0; visibility: visible; transform: translate3d(-28px,0,0); z-index: 1; }
+    .screen.exit-left { opacity: 0; visibility: visible; pointer-events: none; transform: translate3d(-28px,0,0); z-index: 1; }
+    .screen.exit-right { opacity: 0; visibility: visible; pointer-events: none; transform: translate3d(28px,0,0); z-index: 1; }
+    .home-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .75fr); gap: 22px; align-items: start; }
+    .home-main, .home-side { min-width: 0; }
+    .eyebrow { color: var(--green); font-size: 10px; letter-spacing: 1.8px; font-weight: 850; text-transform: uppercase; }
+    .hero { padding: 24px 0 20px; }
+    .hero h1 { max-width: 720px; font-size: clamp(34px, 5vw, 56px); line-height: 1.03; letter-spacing: -2.5px; margin: 12px 0 12px; font-weight: 820; }
+    .hero h1 span { color: var(--green); }
+    .hero-copy { max-width: 610px; color: var(--muted); line-height: 1.7; font-size: 14px; margin: 0; }
+    .quote-card { overflow: hidden; position: relative; background: var(--green); color: #fff; border-radius: var(--radius-xl); padding: 23px 25px; min-height: 130px; box-shadow: var(--shadow-soft); }
+    .quote-card:after { content: "“"; position: absolute; right: 20px; top: -34px; color: rgba(204,231,122,.2); font-family: Georgia, serif; font-size: 180px; line-height: 1; pointer-events: none; }
+    .quote-kicker { color: var(--lime); font-size: 9px; letter-spacing: 1.7px; text-transform: uppercase; font-weight: 850; position: relative; z-index: 1; }
+    .quote-text { max-width: 390px; font-size: 19px; line-height: 1.35; letter-spacing: -.45px; font-weight: 720; margin: 11px 0 0; position: relative; z-index: 1; }
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0 23px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 17px 18px; box-shadow: var(--shadow-soft); }
+    .stat-label { color: var(--muted); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; }
+    .stat-value { margin-top: 8px; font-size: 28px; letter-spacing: -1.1px; font-weight: 830; font-variant-numeric: tabular-nums; }
+    .stat-foot { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin: 27px 0 14px; }
+    .section-head h2 { font-size: 18px; letter-spacing: -.5px; margin: 5px 0 0; }
+    .section-sub { color: var(--muted); font-size: 11px; }
+    .day-stamp { border: 1px solid var(--line); padding: 8px 11px; border-radius: 999px; color: var(--muted); background: rgba(255,255,255,.6); font-size: 10px; font-weight: 750; white-space: nowrap; }
+    .items-list { display: grid; gap: 9px; }
+    .item-card { background: var(--surface); border: 1px solid var(--line); border-radius: 17px; padding: 13px 14px; display: grid; grid-template-columns: 42px minmax(0,1fr) auto 28px; gap: 11px; align-items: center; box-shadow: 0 5px 18px rgba(38,63,47,.035); animation: item-in .35s ease both; }
+    @keyframes item-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .item-emoji { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: var(--surface-soft); font-size: 20px; }
+    .item-name { font-size: 13px; font-weight: 800; letter-spacing: -.15px; text-transform: capitalize; overflow-wrap: anywhere; }
+    .item-meta { margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .item-price { font-weight: 830; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .item-price.unknown { color: var(--muted); font-weight: 650; font-size: 11px; }
+    .icon-btn { border: 0; color: var(--muted); background: transparent; width: 28px; height: 30px; border-radius: 9px; display: grid; place-items: center; }
+    .icon-btn:hover { color: var(--green); background: var(--surface-soft); }
+    .empty-state { border: 1px dashed #cbd6c9; background: rgba(255,255,255,.54); border-radius: var(--radius-xl); padding: 31px 20px; text-align: center; }
+    .empty-illustration { width: 70px; height: 70px; margin: 0 auto 13px; border-radius: 23px; background: var(--surface-soft); display: grid; place-items: center; color: var(--green); }
+    .empty-illustration svg { width: 35px; height: 35px; }
+    .empty-state h3 { margin: 0; font-size: 15px; letter-spacing: -.3px; }
+    .empty-state p { color: var(--muted); font-size: 11px; line-height: 1.65; max-width: 310px; margin: 8px auto 0; }
+    .composer-card { margin-top: 19px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 17px; box-shadow: var(--shadow); }
+    .composer-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 11px; }
+    .composer-title { font-size: 13px; font-weight: 830; }
+    .assistant-bubble { display: flex; align-items: flex-start; gap: 9px; padding: 11px 12px; margin-bottom: 11px; border-radius: 14px 14px 14px 5px; background: #eff4ec; color: #506b58; font-size: 11px; line-height: 1.55; }
+    .assistant-avatar { width: 23px; height: 23px; flex: 0 0 auto; border-radius: 8px; display: grid; place-items: center; background: var(--green); color: var(--lime); font-size: 10px; font-weight: 900; }
+    .online-note { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10px; }
+    .online-dot { width: 6px; height: 6px; border-radius: 50%; background: #75ae7b; box-shadow: 0 0 0 4px #eaf3e9; }
+    .composer-input { width: 100%; min-height: 85px; resize: vertical; border: 1px solid var(--line); border-radius: 16px; padding: 14px 15px; background: #fbfcf9; color: var(--ink); font-size: 13px; line-height: 1.6; outline: none; }
+    .composer-input::placeholder { color: #a5afa5; }
+    .discount-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:10px; padding:10px 11px; border:1px solid #e7ece3; border-radius:14px; background:#fbfcf9; }
+    .discount-toolbar > div { display:grid; gap:3px; min-width:0; }
+    .discount-toolbar strong { color:#44564a; font-size:10px; font-weight:850; }
+    .discount-toolbar span { color:var(--muted); font-size:9px; }
+    .discount-trigger { display:inline-flex; align-items:center; gap:7px; flex:0 0 auto; border:1px solid #d7e4d2; border-radius:999px; padding:8px 11px; background:#eff5e9; color:var(--green); font-size:10px; font-weight:850; transition:transform .18s, background .18s; }
+    .discount-trigger:hover { transform:translateY(-1px); background:#e5efdc; }
+    .discount-trigger-icon { display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--green); color:#fff !important; font-size:12px !important; font-weight:900; }
+    .item-price-wrap { display:flex; flex-direction:column; align-items:flex-end; gap:2px; white-space:nowrap; }
+    .item-price-original { color:#9aa49a; font-size:9px; text-decoration:line-through; font-weight:650; }
+    .discount-tag { display:inline-flex; margin-left:5px; border-radius:999px; padding:2px 5px; background:#edf5e4; color:#477345; font-size:8px; font-weight:850; vertical-align:1px; }
+
+    .composer-bottom { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-top: 12px; }
+    .composer-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .language-select { border: 1px solid var(--line); color: var(--muted); border-radius: 999px; background: #fff; font-size: 10px; padding: 9px 10px; max-width: 134px; }
+    .mic-btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #d7e5d8; background: var(--green-soft); color: var(--green); border-radius: 999px; padding: 10px 13px; font-size: 11px; font-weight: 820; transition: .2s ease; }
+    .mic-btn svg { width: 15px; height: 15px; }
+    .mic-btn:disabled { opacity: .68; cursor: wait; }
+    .mic-btn.listening { background: #fff0ec; color: #a94c3d; border-color: #f0cbc1; animation: mic-pulse 1.2s infinite; }
+    @keyframes mic-pulse { 50% { box-shadow: 0 0 0 6px rgba(222,126,103,.12); } }
+    .primary-btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 11px 17px; color: #fff; background: var(--green); font-size: 11px; font-weight: 850; box-shadow: 0 6px 14px rgba(40,91,67,.16); transition: transform .2s, background .2s; }
+    .primary-btn:hover { transform: translateY(-1px); background: var(--green-deep); }
+    .primary-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .hint-row { margin-top: 11px; display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .hint-row svg { flex: 0 0 auto; color: var(--green); }
+    .quick-examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .example-chip { border: 1px solid var(--line); color: #6f7b71; background: #fbfcf9; padding: 7px 9px; border-radius: 999px; font-size: 9px; }
+    .example-chip:hover { border-color: #b9cbb9; color: var(--green); }
+    .side-panel { border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius-xl); padding: 21px; box-shadow: var(--shadow-soft); margin-top: 15px; }
+    .side-panel:first-child { margin-top: 28px; }
+    .side-panel h3 { margin: 0; font-size: 14px; letter-spacing: -.3px; }
+    .side-panel p { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .tip-list { display: grid; gap: 12px; margin-top: 16px; }
+    .tip-row { display: flex; align-items: flex-start; gap: 10px; }
+    .tip-icon { width: 29px; height: 29px; border-radius: 10px; background: var(--surface-soft); display: grid; place-items: center; flex: 0 0 auto; font-size: 14px; }
+    .tip-row strong { font-size: 11px; display: block; }
+    .tip-row span { color: var(--muted); font-size: 10px; display: block; margin-top: 3px; line-height: 1.5; }
+    .mini-total { background: #f0f5ed; border-radius: 18px; padding: 15px; margin-top: 14px; }
+    .mini-total .label { color: var(--muted); text-transform: uppercase; letter-spacing: 1.2px; font-size: 9px; font-weight: 850; }
+    .mini-total strong { display: block; margin-top: 7px; font-size: 25px; letter-spacing: -.8px; }
+    .mini-total small { color: var(--muted); font-size: 10px; }
+    /* History */
+    .history-head { display: flex; align-items: flex-start; justify-content: flex-start; gap: 19px; padding: 26px 0 20px; }
+    .history-head h1 { margin: 8px 0 7px; font-size: clamp(32px, 4vw, 46px); letter-spacing: -2px; line-height: 1; }
+    .history-head p { color: var(--muted); margin: 0; font-size: 12px; }
+    .period-wrap { position: relative; z-index: 5; }
+    .period-trigger { display: flex; align-items: center; gap: 11px; background: #fff; color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow-soft); border-radius: 13px; padding: 11px 13px; font-size: 11px; font-weight: 820; min-width: 150px; justify-content: space-between; }
+    .period-trigger svg { color: var(--green); transition: transform .2s; }
+    .period-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .period-menu { display: none; position: absolute; top: calc(100% + 8px); left: 0; width: 204px; background: #fff; border: 1px solid var(--line); border-radius: 17px; padding: 7px; box-shadow: 0 18px 45px rgba(31,55,40,.16); }
+    .period-menu.open { display: block; animation: pop-in .2s ease both; }
+    @keyframes pop-in { from { opacity: 0; transform: translateY(-5px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .period-option { display: flex; width: 100%; border: 0; background: transparent; color: var(--muted); padding: 10px 11px; border-radius: 10px; text-align: left; font-size: 11px; font-weight: 700; }
+    .period-option:hover, .period-option.selected { background: var(--green-soft); color: var(--green); }
+    .history-summary { display: grid; grid-template-columns: 1.1fr .9fr; gap: 13px; margin-bottom: 15px; }
+    .summary-card { border-radius: var(--radius-xl); padding: 20px 22px; background: var(--green); color: #fff; position: relative; overflow: hidden; min-height: 135px; }
+    .summary-card:after { content: ""; position: absolute; width: 170px; height: 170px; border: 1px solid rgba(255,255,255,.14); border-radius: 50%; right: -32px; top: -73px; box-shadow: 0 0 0 20px rgba(255,255,255,.035), 0 0 0 42px rgba(255,255,255,.025); }
+    .summary-card .stat-label { color: rgba(255,255,255,.69); }
+    .summary-card .stat-value { font-size: 35px; margin-top: 10px; position: relative; z-index: 1; }
+    .summary-card .stat-foot { color: rgba(255,255,255,.67); position: relative; z-index: 1; }
+    .summary-light { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-xl); padding: 20px 21px; min-height: 135px; }
+    .summary-light .stat-value { font-size: 29px; }
+    .summary-light .stat-foot { line-height: 1.5; }
+    .history-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-xl); padding: 20px; box-shadow: var(--shadow-soft); margin-top: 14px; }
+    .history-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+    .history-card h2 { margin: 0; font-size: 15px; letter-spacing: -.4px; }
+    .history-card-head p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+    .chart-legend { color: var(--muted); font-size: 9px; display: inline-flex; gap: 6px; align-items: center; }
+    .chart-legend:before { content: ""; width: 7px; height: 7px; background: var(--lime-deep); border-radius: 2px; }
+    .chart-wrap { overflow-x: auto; padding: 8px 0 2px; scrollbar-width: thin; }
+    .bar-chart { display: flex; align-items: flex-end; gap: 10px; height: 156px; min-width: 100%; width: max-content; padding: 0 3px; }
+    .bar-column { width: 31px; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 7px; }
+    .bar-value { color: #7b897d; font-size: 8px; white-space: nowrap; height: 11px; }
+    .bar-track { width: 18px; height: 112px; display: flex; align-items: flex-end; background: #f0f3ee; border-radius: 7px; overflow: hidden; }
+    .bar-fill { width: 100%; min-height: 3px; border-radius: 7px; background: var(--lime-deep); transition: height .55s cubic-bezier(.2,.7,.2,1); }
+    .bar-column:nth-child(3n) .bar-fill { background: var(--green); }
+    .bar-label { color: var(--muted); font-size: 8px; white-space: nowrap; }
+    .range-preview { display: grid; gap: 9px; margin-top: 15px; }
+    .date-group { border: 1px solid var(--line); border-radius: 17px; padding: 13px 14px; background: #fff; }
+    .date-group-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .date-group-title { font-size: 11px; font-weight: 850; }
+    .date-group-total { font-size: 11px; font-weight: 850; color: var(--green); }
+    .date-group-meta { color: var(--muted); font-size: 9px; margin-top: 3px; }
+    .date-group-items { display: flex; flex-wrap: wrap; gap: 6px; }
+    .date-group-chip { background: #f3f6f1; color: #617264; border-radius: 999px; font-size: 9px; padding: 6px 8px; }
+    .more-row { display: flex; justify-content: center; margin: 15px 0 0; }
+    .text-btn { border: 0; background: transparent; color: var(--green); font-size: 11px; font-weight: 850; padding: 10px 14px; border-radius: 999px; }
+    .text-btn:hover { background: var(--green-soft); }
+    .history-empty { border: 1px dashed #cbd6c9; border-radius: 20px; padding: 25px 15px; text-align: center; color: var(--muted); font-size: 11px; }
+    .history-empty strong { display: block; color: var(--ink); font-size: 13px; margin-bottom: 5px; }
+    /* Floating nav */
+    .bottom-nav-wrap { position: fixed; z-index: 20; bottom: max(17px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: min(330px, calc(100% - 34px)); pointer-events: none; }
+    .bottom-nav { pointer-events: auto; display: grid; grid-template-columns: 1fr 1fr; background: rgba(29,70,51,.96); padding: 6px; border-radius: 999px; box-shadow: 0 13px 34px rgba(26,62,44,.27); backdrop-filter: blur(15px); }
+    .nav-btn { display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: transparent; color: rgba(255,255,255,.65); padding: 12px 17px; border-radius: 999px; font-size: 11px; font-weight: 800; transition: .25s ease; }
+    .nav-btn svg { width: 16px; height: 16px; }
+    .nav-btn.active { background: var(--lime); color: var(--green-deep); box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+    /* Overlay & editor */
+    .overlay { position: fixed; inset: 0; z-index: 40; background: rgba(20,37,27,.48); backdrop-filter: blur(7px); display: none; align-items: center; justify-content: center; padding: 20px; }
+    .overlay.open { display: flex; animation: fade-in .2s ease both; }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    .modal { width: min(540px, 100%); max-height: min(86svh, 780px); overflow: auto; background: var(--bg); border-radius: 25px; padding: 22px; box-shadow: 0 30px 80px rgba(0,0,0,.24); animation: modal-in .25s ease both; }
+    @keyframes modal-in { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .modal-head h2 { margin: 5px 0 0; font-size: 22px; letter-spacing: -.8px; }
+    .modal-head p { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
+    .close-btn { border: 1px solid var(--line); width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--muted); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: grid; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: var(--muted); font-size: 10px; font-weight: 800; }
+    .field input, .field select { width: 100%; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 12px; padding: 12px; font-size: 12px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .discount-modal { width:min(490px,100%); }
+    .discount-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:end; }
+    .percent-input-wrap { position:relative; }
+    .percent-input-wrap input { padding-right:38px !important; font-size:15px !important; font-weight:850; font-variant-numeric:tabular-nums; }
+    .percent-input-wrap span { position:absolute; right:13px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:12px; font-weight:800; pointer-events:none; }
+    .select-all-btn { min-height:42px; white-space:nowrap; }
+    .discount-selection-status { margin:12px 0 8px; color:var(--muted); font-size:10px; font-weight:750; }
+    .discount-picker-list { display:grid; gap:7px; max-height: min(38svh,320px); overflow:auto; padding:3px 3px 5px 0; }
+    .discount-choice { width:100%; display:grid; grid-template-columns:30px minmax(0,1fr) auto; align-items:center; gap:9px; padding:10px 11px; border:1px solid var(--line); border-radius:14px; background:#fff; color:var(--ink); text-align:left; transform-origin:center; transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,background .2s,box-shadow .2s; }
+    .discount-choice:hover { border-color:#c8d8c6; }
+    .discount-choice.selected { transform:translateX(-3px) rotate(-1deg); border-color:#9dbd8e; background:#f0f7e9; box-shadow:0 5px 13px rgba(68,108,62,.09); }
+    .discount-choice:active { transform:translateX(-2px) rotate(-.5deg) scale(.99); }
+    .discount-choice-check { width:25px; height:25px; display:grid; place-items:center; border:1.5px solid #d6ded2; border-radius:8px; color:transparent; background:#fff; font-size:14px; font-weight:950; transition:background .18s,color .18s,border-color .18s; }
+    .discount-choice.selected .discount-choice-check { background:var(--green); border-color:var(--green); color:#fff; }
+    .discount-choice-copy { min-width:0; display:grid; gap:3px; }
+    .discount-choice-name { overflow-wrap:anywhere; font-size:11px; font-weight:850; text-transform:capitalize; }
+    .discount-choice-meta { color:var(--muted); font-size:9px; }
+    .discount-choice-price { text-align:right; font-size:10px; font-weight:850; white-space:nowrap; }
+    .discount-choice-price small { display:block; margin-top:3px; color:var(--muted); font-size:8px; font-weight:650; }
+    .discount-choice:disabled { opacity:.58; cursor:not-allowed; background:#f7f8f5; }
+    .discount-preview { margin-top:10px; border:1px solid #dfe9d8; border-radius:12px; padding:10px 12px; background:#f3f7ee; color:#4f684d; font-size:10px; line-height:1.5; }
+    .discount-empty { border:1px dashed #d3ddd0; border-radius:14px; padding:18px 13px; color:var(--muted); text-align:center; font-size:10px; line-height:1.5; background:#fbfcf9; }
+    .install-steps { display:grid; gap:9px; }
+    .install-steps > div { display:flex; align-items:center; gap:10px; padding:11px 12px; background:#fff; border:1px solid var(--line); border-radius:13px; }
+    .install-steps > div > span { display:grid; place-items:center; flex:0 0 auto; width:25px; height:25px; border-radius:9px; background:var(--green); color:#fff; font-size:11px; font-weight:900; }
+    .install-steps p { margin:0; color:#637067; font-size:10px; line-height:1.5; }
+    .install-steps strong { color:var(--green-deep); }
+    .install-note { margin:12px 0 0; color:var(--muted); font-size:9px; line-height:1.55; }
+
+    .secondary-btn { border: 1px solid var(--line); background: #fff; color: var(--muted); border-radius: 999px; padding: 10px 15px; font-size: 11px; font-weight: 800; }
+    .danger-btn { border: 1px solid #f0d4cf; background: #fff8f6; color: #ad5548; border-radius: 999px; padding: 10px 15px; font-size: 11px; font-weight: 800; margin-right: auto; }
+    .danger-btn:hover { background: #ffefeb; }
+    #allOverlay { padding: 0; align-items: stretch; }
+    .all-modal { width: 100%; max-width: none; max-height: none; height: 100%; border-radius: 0; padding: clamp(22px, 5vw, 54px); display: flex; flex-direction: column; }
+    .all-groups { display: grid; gap: 12px; flex: 1; min-height: 0; max-height: none; overflow: auto; padding: 2px 4px 8px 0; }
+    .all-group { background: #fff; border: 1px solid var(--line); border-radius: 17px; padding: 14px; }
+    .all-group h3 { margin: 0 0 10px; font-size: 12px; }
+    .all-line { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid #f0f2ed; font-size: 11px; }
+    .all-line span:first-child { color: #67766a; }
+    .all-line strong { white-space: nowrap; }
+    .toast { position: fixed; z-index: 60; bottom: 93px; left: 50%; transform: translate(-50%, 15px); opacity: 0; pointer-events: none; background: #203f2f; color: #fff; padding: 11px 15px; border-radius: 999px; font-size: 11px; font-weight: 700; box-shadow: 0 10px 25px rgba(0,0,0,.18); transition: .25s ease; max-width: calc(100% - 32px); text-align: center; }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    .footer-note { color: #9aa49a; font-size: 9px; text-align: center; margin: 24px 0 0; }
+    @media (max-width: 860px) {
+      .app-shell { padding: 0 22px 18px; }
+      .home-layout { grid-template-columns: 1fr; }
+      .home-side { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .side-panel, .side-panel:first-child { margin-top: 0; }
+      .history-head { padding-top: 20px; }
+    }
+    @media (max-width: 600px) {
+      .app-shell { padding: 0 15px 14px; }
+      .topbar { height:76px; }
+      .install-app-btn { padding:8px 9px; font-size:9px; }
+      .install-app-btn svg { width:13px; height:13px; }
+      .date-pill { font-size:9px; padding:7px 9px; }
+      .discount-toolbar { align-items:flex-start; }
+      .discount-toolbar > div { padding-top:3px; }
+      .discount-trigger { padding:8px 9px; font-size:9px; }
+      .discount-controls { grid-template-columns:minmax(0,1fr) auto; }
+      .discount-choice { padding:9px; grid-template-columns:28px minmax(0,1fr) auto; }
+
+      .topbar { height: 70px; }
+      .brand-mark { width: 38px; height: 38px; border-radius: 13px; }
+      .brand-name { font-size: 19px; }
+      .date-pill { display: none; }
+      .screen-stage { height: calc(100svh - 135px); min-height: 590px; }
+      .screen { padding: 0 0 110px; }
+      .hero { padding: 18px 0 15px; }
+      .hero h1 { font-size: 39px; letter-spacing: -2px; }
+      .hero-copy { font-size: 12px; }
+      .quote-card { min-height: 116px; padding: 19px 20px; border-radius: 23px; }
+      .quote-text { font-size: 17px; }
+      .stats-row { gap: 9px; margin: 14px 0 21px; }
+      .stat-card { padding: 14px; border-radius: 18px; }
+      .stat-value { font-size: 24px; }
+      .section-head { margin-top: 21px; }
+      .item-card { grid-template-columns: 39px minmax(0,1fr) auto 26px; gap: 8px; padding: 11px; }
+      .item-emoji { width: 39px; height: 39px; }
+      .composer-card { padding: 13px; border-radius: 21px; }
+      .composer-bottom { align-items: stretch; flex-direction: column; }
+      .composer-tools { justify-content: space-between; }
+      .primary-btn { width: 100%; padding: 13px; }
+      .home-side { grid-template-columns: 1fr; }
+      .history-head { align-items: flex-start; flex-direction: column; gap: 13px; padding-top: 17px; }
+      .history-head h1 { font-size: 37px; }
+      .history-summary { gap: 9px; grid-template-columns: 1fr 1fr; }
+      .summary-card, .summary-light { min-height: 120px; padding: 15px; border-radius: 20px; }
+      .summary-card .stat-value { font-size: 28px; }
+      .summary-light .stat-value { font-size: 24px; }
+      .history-card { padding: 15px; border-radius: 21px; }
+      .period-trigger { min-width: 180px; }
+      .overlay { padding: 10px; align-items: flex-end; }
+      .modal { border-radius: 24px 24px 16px 16px; padding: 19px; max-height: 88svh; }
+      .form-grid { gap: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *:before, *:after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+
+    /* Launch sequence — a small, custom illustrated scene rather than a generic spinner. */
+    .launch-screen {
+      position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+      padding: 22px; overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 38%, rgba(204,231,122,.27), transparent 42%),
+        radial-gradient(ellipse at 12% 92%, rgba(40,91,67,.08), transparent 38%),
+        #f5f6f0;
+      opacity: 1; visibility: visible; transition: opacity .52s ease, visibility .52s ease;
+      /* CSS fallback guarantees the splash cannot trap the app if startup JS fails. */
+      animation: launch-timeout 4s linear forwards;
+    }
+    @keyframes launch-timeout {
+      0%, 87.5% { opacity: 1; visibility: visible; }
+      100% { opacity: 0; visibility: hidden; pointer-events: none; }
+    }
+    .launch-screen:before, .launch-screen:after {
+      content: ""; position: absolute; border: 1px solid rgba(40,91,67,.08); border-radius: 50%;
+      width: min(78vw, 620px); aspect-ratio: 1; pointer-events: none;
+    }
+    .launch-screen:after { width: min(58vw, 450px); border-color: rgba(40,91,67,.055); }
+    .launch-screen.is-gone { opacity: 0; visibility: hidden; pointer-events: none; }
+    .launch-card {
+      position: relative; z-index: 1; width: min(390px, 100%); padding: 26px 25px 22px;
+      text-align: center; border: 1px solid rgba(230,235,227,.9); border-radius: 30px;
+      background: rgba(255,255,255,.88); box-shadow: 0 26px 80px rgba(38,63,47,.11), 0 3px 12px rgba(38,63,47,.04);
+      backdrop-filter: blur(18px); animation: launch-card-in .65s cubic-bezier(.2,.8,.2,1) both;
+    }
+    @keyframes launch-card-in { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .launch-brand-row { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+    .launch-brand-mark { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 13px; color: #fff; background: var(--green); box-shadow: 0 7px 16px rgba(40,91,67,.2); }
+    .launch-brand-mark svg { width: 23px; height: 23px; }
+    .launch-brand { color: var(--ink); font-weight: 850; font-size: 23px; letter-spacing: -1.05px; line-height: 1; }
+    .launch-sub { margin-top: 8px; color: var(--muted); font-size: 10px; letter-spacing: 1.35px; font-weight: 750; text-transform: uppercase; }
+    .launch-scene { position: relative; width: min(284px, 100%); height: 190px; margin: 18px auto 9px; isolation: isolate; }
+    .launch-glow { position: absolute; width: 170px; height: 112px; left: 50%; top: 52%; transform: translate(-50%,-50%); border-radius: 50%; background: rgba(204,231,122,.25); filter: blur(20px); }
+    .launch-orbit { position: absolute; inset: 12px 25px 4px; border: 1px solid rgba(40,91,67,.1); border-radius: 50%; transform: rotate(-13deg); }
+    .launch-orbit:before, .launch-orbit:after { content: ""; position: absolute; border-radius: 50%; background: #cce77a; box-shadow: 0 0 0 5px rgba(204,231,122,.15); }
+    .launch-orbit:before { width: 7px; height: 7px; left: 19%; top: 17%; }
+    .launch-orbit:after { width: 5px; height: 5px; right: 13%; bottom: 22%; background: #e99b69; box-shadow: 0 0 0 5px rgba(233,155,105,.13); }
+    .launch-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: tote-float 3.2s ease-in-out infinite; }
+    .launch-art .tote-shadow { transform-origin: center; animation: tote-shadow 3.2s ease-in-out infinite; }
+    .launch-art .leaf-left { transform-origin: 111px 78px; animation: leaf-sway 2.8s ease-in-out infinite; }
+    .launch-art .leaf-right { transform-origin: 157px 79px; animation: leaf-sway 3.1s ease-in-out -1s infinite; }
+    .launch-art .sparkle { transform-box: fill-box; transform-origin: center; animation: sparkle 2.2s ease-in-out infinite; }
+    .launch-art .sparkle.s2 { animation-delay: -.8s; }
+    .launch-art .sparkle.s3 { animation-delay: -1.4s; }
+    @keyframes tote-float { 0%,100% { transform: translateY(2px) rotate(-.5deg); } 50% { transform: translateY(-5px) rotate(.6deg); } }
+    @keyframes tote-shadow { 0%,100% { transform: scaleX(1); opacity: .13; } 50% { transform: scaleX(.83); opacity: .08; } }
+    @keyframes leaf-sway { 0%,100% { rotate: -4deg; } 50% { rotate: 5deg; } }
+    @keyframes sparkle { 0%,100% { opacity: .25; scale: .78; } 50% { opacity: 1; scale: 1.12; } }
+    .launch-copy strong { display: block; color: var(--ink); font-size: 15px; letter-spacing: -.3px; font-weight: 800; }
+    .launch-copy span { display: block; color: var(--muted); font-size: 10px; margin-top: 5px; }
+    .launch-progress { height: 5px; width: min(230px, 78%); margin: 17px auto 0; border-radius: 99px; overflow: hidden; background: #edf1e9; }
+    .launch-progress span { display: block; width: 35%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #285b43, #a9cc53); box-shadow: 0 0 12px rgba(169,204,83,.35); animation: launch-progress 1.55s cubic-bezier(.4,0,.2,1) infinite; }
+    @keyframes launch-progress { from { transform: translateX(-115%); } to { transform: translateX(330%); } }
+    .launch-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 11px; color: #98a398; font-size: 8px; font-weight: 800; letter-spacing: 1.05px; }
+    .launch-foot span:first-child { display: inline-flex; align-items: center; gap: 7px; }
+    .launch-live-dot { width: 6px; height: 6px; border-radius: 50%; background: #82b17b; box-shadow: 0 0 0 4px rgba(130,177,123,.13); animation: live-dot 1.6s ease-in-out infinite; }
+    @keyframes live-dot { 50% { box-shadow: 0 0 0 6px rgba(130,177,123,0); } }
+
+    /* Speech controls inherit the original pill-based visual language. */
+    .speech-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .utility-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 37px;
+      padding: 9px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff;
+      color: #637067; font-size: 10px; font-weight: 760; transition: background .18s, color .18s, border-color .18s, transform .18s;
+    }
+    .utility-btn svg { width: 14px; height: 14px; }
+    .utility-btn:hover { background: var(--green-soft); color: var(--green); border-color: #cbd9cc; transform: translateY(-1px); }
+    .utility-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    .offline-speech-warning { display:none; margin:8px 1px 0; color:#b42318; font-size:10px; line-height:1.4; font-weight:850; letter-spacing:.025em; }
+    .offline-speech-warning.visible { display:block; }
+    .offline-speech-warning .warning-symbol { margin-right:5px; font-size:12px; }
+    .speech-status { min-height: 17px; margin: 9px 1px 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .speech-status.is-live { color: #a94c3d; font-weight: 750; }
+    .speech-status.is-good { color: var(--green); }
+    .entry-preview { margin-top: 11px; border: 1px solid #e2e9df; border-radius: 15px; padding: 12px 13px; background: #fbfcfa; }
+    .entry-preview[hidden] { display: none; }
+    .preview-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .preview-title { color: #536257; font-size: 10px; font-weight: 800; }
+    .preview-count { color: #7a877d; font-size: 9px; }
+    .preview-lines { display: grid; gap: 6px; }
+    .preview-line { display: flex; justify-content: space-between; gap: 12px; color: #4e5a51; font-size: 10px; line-height: 1.4; }
+    .preview-line strong { color: #315f45; white-space: nowrap; font-weight: 780; }
+    .preview-warning { color: #a46a40 !important; }
+    .preview-foot { margin-top: 8px; color: #88938a; font-size: 9px; line-height: 1.45; }
+    .composer-input.listening-input { border-color: #d78a78; box-shadow: 0 0 0 4px rgba(215,138,120,.1); }
+    .composer-tools .language-select { max-width: 142px; }
+
+    /* Clear, compact discard controls on each saved item. */
+    .item-card { grid-template-columns: 42px minmax(0,1fr) auto 28px 28px; }
+    .discard-item, .discard-inline {
+      border: 0; display: inline-grid; place-items: center; flex: 0 0 auto; width: 28px; height: 28px;
+      padding: 0; border-radius: 50%; color: #a1aaa1; background: transparent; font-size: 18px;
+      line-height: 1; font-weight: 500; transition: color .18s, background .18s, transform .18s;
+    }
+    .discard-item:hover, .discard-inline:hover { color: #b44e43; background: #fff0ed; transform: rotate(90deg); }
+    .date-group-chip { display: inline-flex; align-items: center; gap: 4px; padding-right: 5px; }
+    .discard-inline { width: 18px; height: 18px; font-size: 14px; color: #a0aaa0; }
+    .all-line { align-items: center; }
+    .all-line .all-line-name { flex: 1; min-width: 0; }
+    .all-line .discard-inline { margin-left: 2px; }
+    button:active { transform: translateY(1px) scale(.985); }
+    .icon-btn:active, .discard-item:active, .discard-inline:active { transform: scale(.92); }
+
+    @media (max-width: 600px) {
+      .launch-card { padding: 23px 17px 19px; border-radius: 25px; }
+      .launch-scene { height: 176px; margin-top: 13px; }
+      .speech-tools { width: 100%; }
+      .speech-tools .utility-btn { flex: 1 1 auto; }
+      .speech-tools .language-select { flex: 1 1 100%; max-width: none; }
+      .composer-tools .language-select { max-width: none; }
+      .item-card { grid-template-columns: 39px minmax(0,1fr) auto 26px 26px; gap: 7px; padding: 11px 9px; }
+      .discard-item { width: 25px; height: 27px; }
+      .preview-line { font-size: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .launch-card, .launch-art, .launch-art .tote-shadow, .launch-art .leaf-left, .launch-art .leaf-right,
+      .launch-art .sparkle, .launch-progress span, .launch-live-dot { animation: none !important; }
+      .launch-screen { transition-duration: .01ms !important; }
+    }
+
+    /* TALLY TOTE / FUTURE-CLEAR DESIGN SYSTEM */
+    :root {
+      color-scheme: light;
+      --bg: #f2f6f8;
+      --surface: #ffffff;
+      --surface-soft: #edf5f6;
+      --surface-deep: #e1edef;
+      --ink: #102033;
+      --muted: #65768a;
+      --line: #dce7eb;
+      --green: #087d83;
+      --green-deep: #075b67;
+      --green-soft: #e2f5f1;
+      --lime: #c7f36a;
+      --lime-deep: #9bcf40;
+      --orange: #c8793c;
+      --red: #c25555;
+      --shadow: 0 22px 58px rgba(17, 45, 63, .10);
+      --shadow-soft: 0 9px 26px rgba(17, 45, 63, .07);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 17px;
+      --radius-sm: 13px;
+    }
+    html, body { background: #f2f6f8; color: var(--ink); }
+    body {
+      background:
+        radial-gradient(ellipse at 10% 0%, rgba(62,216,198,.10), transparent 32rem),
+        radial-gradient(ellipse at 100% 22%, rgba(157,210,72,.08), transparent 28rem),
+        #f2f6f8;
+    }
+    .app-shell { width:min(1240px,100%); padding:0 30px 28px; }
+    .topbar { height:88px; position:relative; z-index:5; }
+    .brand { gap:12px; }
+    .brand-mark { width:46px; height:46px; padding:0; border-radius:15px; background:#071a2c; overflow:hidden; box-shadow:0 9px 22px rgba(4,34,50,.20); }
+    .brand-mark img { width:100%; height:100%; object-fit:cover; display:block; }
+    .brand-name { font-size:22px; letter-spacing:-.9px; }
+    .brand-tag { color:#6d8092; font-size:9px; letter-spacing:1.5px; }
+    .install-app-btn { min-height:42px; padding:9px 15px; border-color:#c9dde1; background:rgba(255,255,255,.86); color:#075b67; font-size:11px; box-shadow:0 5px 16px rgba(14,52,69,.06); }
+    .date-pill { background:rgba(255,255,255,.84); border-color:var(--line); color:#62758a; }
+    .screen-stage { height:calc(100svh - 172px); min-height:640px; }
+    .screen { padding:8px 3px 120px; }
+    .home-layout { grid-template-columns:minmax(0,1.22fr) minmax(285px,.78fr); gap:25px; }
+    .hero { position:relative; overflow:hidden; padding:30px 30px 27px; min-height:216px; border-radius:30px; color:#f5fbff; background:linear-gradient(118deg,#071a2c 0%,#0b3044 62%,#075b67 100%); box-shadow:0 18px 42px rgba(7,38,58,.19); }
+    .hero:before,.hero:after { content:""; position:absolute; border:1px solid rgba(110,248,218,.16); border-radius:50%; pointer-events:none; }
+    .hero:before { width:300px; height:300px; right:-100px; top:-175px; box-shadow:0 0 0 24px rgba(110,248,218,.035),0 0 0 52px rgba(110,248,218,.025); }
+    .hero:after { width:190px; height:190px; right:36px; bottom:-152px; }
+    .hero .eyebrow { position:relative; z-index:1; color:#9bf5d9; font-size:10px; letter-spacing:2px; }
+    .hero h1 { position:relative; z-index:1; margin:13px 0 11px; font-size:clamp(38px,5vw,55px); line-height:1.02; letter-spacing:-2.6px; }
+    .hero h1 span { color:#c7f36a; }
+    .hero-copy { position:relative; z-index:1; color:rgba(236,248,251,.78); max-width:560px; font-size:13px; line-height:1.65; }
+    .quote-card { display:none; }
+    .stats-row { margin:17px 0 25px; gap:13px; }
+    .stat-card { border:1px solid rgba(215,229,234,.9); border-radius:21px; padding:17px 19px; background:rgba(255,255,255,.92); box-shadow:var(--shadow-soft); }
+    .stat-label { color:#728497; font-size:10px; letter-spacing:1.25px; }
+    .stat-value { color:#102b3c; font-size:29px; }
+    .stat-foot { color:#7d8d9d; font-size:11px; }
+    .section-head { margin:25px 0 14px; }
+    .eyebrow { color:#07828a; }
+    .section-head h2 { color:#10283b; font-size:19px; }
+    .day-stamp { color:#5d7385; border-color:#dce7eb; background:#ffffffc9; }
+    .item-card { border-color:#e1ebef; border-radius:18px; padding:13px 14px; box-shadow:0 6px 18px rgba(13,47,62,.045); }
+    .item-emoji { background:#eaf5f4; border:1px solid #deeeee; }
+    .item-name { color:#142b3d; font-size:13px; }
+    .item-meta { color:#76889a; font-size:10px; }
+    .item-price { color:#08757c; font-size:14px; }
+    .icon-btn,.discard-item { min-width:32px; min-height:32px; }
+    .empty-state { border-color:#bfd6dc; background:rgba(255,255,255,.72); }
+    .empty-illustration { color:#087d83; background:#e2f5f1; }
+    .empty-state h3 { color:#173044; }
+    .empty-state p { color:#718397; }
+    .composer-card { margin-top:21px; border:1px solid #d9e8ec; border-radius:26px; padding:20px; background:rgba(255,255,255,.96); box-shadow:0 18px 45px rgba(13,47,62,.10); }
+    .composer-top { margin-bottom:13px; }
+    .composer-title { color:#142b3d; font-size:16px; font-weight:850; letter-spacing:-.25px; }
+    .assistant-bubble { background:#edf7f7; border:1px solid #dfefef; border-radius:15px 15px 15px 5px; color:#476579; font-size:12px; padding:12px 13px; line-height:1.55; }
+    .assistant-avatar { width:27px; height:27px; border-radius:9px; color:#092b3c; background:#c7f36a; font-size:14px; }
+    .online-note { border:1px solid #d7ebe5; border-radius:999px; background:#f1faf6; color:#3e7567; padding:7px 10px; font-size:10px; font-weight:800; }
+    .online-dot { width:7px; height:7px; background:#1cad83; box-shadow:0 0 0 4px #ddf5e9; }
+    .composer-input { min-height:110px; border:1.5px solid #d4e3e8; border-radius:18px; padding:16px; background:#fbfdfe; color:#142b3d; font-size:15px; line-height:1.6; box-shadow:inset 0 1px 2px rgba(15,45,60,.025); }
+    .composer-input:focus { border-color:#55bcb7; box-shadow:0 0 0 4px rgba(28,166,155,.11); }
+    .composer-input::placeholder { color:#95a6b5; }
+    .input-helper { display:flex; align-items:center; gap:6px; margin:8px 2px 2px; color:#8191a0; font-size:10px; flex-wrap:wrap; }
+    .input-helper strong { color:#456579; font-weight:800; }
+    .helper-spark { color:#0b9a91; font-size:14px; }
+    .discount-toolbar { border:1px solid #e1ebee; border-radius:15px; background:#f7fafb; padding:11px 12px; margin-top:13px; }
+    .discount-toolbar strong { color:#304b5c; font-size:11px; }
+    .discount-toolbar span { color:#8091a0; font-size:10px; }
+    .discount-trigger { min-height:40px; border-color:#cfe5de; background:#eaf7f1; color:#087266; padding:8px 13px; font-size:11px; }
+    .discount-trigger:hover { background:#def3e9; }
+    .discount-trigger-icon { width:22px; height:22px; background:#087d83; }
+    .composer-bottom { margin-top:14px; gap:12px; }
+    .composer-tools { gap:8px; }
+    .mic-btn,.utility-btn,.language-select { min-height:44px; border-radius:13px; font-size:11px; padding:10px 13px; }
+    .mic-btn { border:1px solid #bfe5dc; background:#e5f7f0; color:#08746a; }
+    .mic-btn:hover { background:#d7f1e7; }
+    .utility-btn { border:1px solid #e0e9ed; color:#5d7485; background:#fff; }
+    .utility-btn:hover { border-color:#bcd8db; background:#f4fafb; }
+    .language-select { max-width:150px; color:#5d7485; border-color:#e0e9ed; }
+    .primary-btn { min-height:48px; padding:13px 20px; border-radius:14px; background:linear-gradient(115deg,#087d83,#096574); box-shadow:0 8px 18px rgba(5,112,119,.22); font-size:12px; letter-spacing:.1px; }
+    .primary-btn:hover { background:linear-gradient(115deg,#076d75,#075664); }
+    .secondary-btn,.danger-btn { min-height:44px; border-radius:13px; font-size:12px; }
+    .hint-row { align-items:flex-start; color:#778b9a; font-size:10px; line-height:1.55; }
+    .hint-row svg { color:#078a84; }
+    .quick-examples { gap:8px; }
+    .example-chip { min-height:34px; border-color:#dbe8ec; color:#557183; background:#f8fbfc; padding:8px 11px; font-size:10px; }
+    .example-chip:hover { border-color:#7fc8c2; color:#076c73; background:#f0fbf8; }
+    .side-panel { border-color:#deeaee; border-radius:24px; padding:21px; background:rgba(255,255,255,.93); box-shadow:var(--shadow-soft); }
+    .side-panel:first-child { margin-top:18px; }
+    .side-panel h3 { color:#172f43; font-size:16px; }
+    .side-panel p { color:#76899a; font-size:11px; line-height:1.65; }
+    .tip-icon { border:1px solid #dcefed; color:#087d83; background:#eaf6f4; }
+    .tip-row strong { color:#2b4658; font-size:12px; }
+    .tip-row span { color:#8192a1; font-size:10px; }
+    .mini-total { background:linear-gradient(135deg,#e6f8f2,#e9f4f8); border:1px solid #d9ece9; border-radius:19px; }
+    .mini-total .label { color:#718b91; }
+    .mini-total strong { color:#086f73; }
+    .history-head h1 { color:#10283b; }
+    .history-summary .summary-card { background:linear-gradient(125deg,#071a2c,#075b67); }
+    .summary-light { background:#fff; border-color:#deeaee; }
+    .summary-light .stat-value { color:#0d7580; }
+    .summary-card .stat-value { color:#f6fdff; }
+    .history-card { border-color:#deeaee; border-radius:23px; box-shadow:var(--shadow-soft); }
+    .period-trigger { min-height:44px; border-color:#dce7eb; color:#365268; background:#fff; }
+    .period-menu { border-color:#dce7eb; box-shadow:0 18px 40px rgba(10,39,57,.14); }
+    .period-option { min-height:40px; }
+    .bar-track { background:#edf3f5; }
+    .bar-fill { background:#9fdc6d; }
+    .bar-column:nth-child(3n) .bar-fill { background:#087d83; }
+    .date-group { border-color:#e1ebef; border-radius:17px; }
+    .date-group-total { color:#087d83; }
+    .date-group-chip { background:#eef6f6; color:#597789; }
+    .text-btn { min-height:40px; color:#087d83; }
+    .bottom-nav-wrap { bottom:max(16px,env(safe-area-inset-bottom)); width:min(370px,calc(100% - 28px)); }
+    .bottom-nav { padding:6px; background:rgba(7,26,44,.96); border:1px solid rgba(157,228,224,.2); border-radius:18px; box-shadow:0 14px 40px rgba(6,31,48,.28); }
+    .nav-btn { min-height:48px; border-radius:13px; color:rgba(235,247,252,.7); font-size:12px; }
+    .nav-btn.active { background:#c7f36a; color:#112b3b; box-shadow:0 4px 15px rgba(0,0,0,.13); }
+    .overlay { background:rgba(5,22,37,.58); }
+    .modal { border:1px solid #dce8ed; background:#f7fafb; }
+    .field input,.field select { min-height:46px; border-color:#dce7eb; font-size:13px; }
+    .close-btn { width:42px; height:42px; border-radius:13px; color:#466276; }
+    .toast { bottom:100px; background:#082b3b; border:1px solid rgba(159,239,214,.18); border-radius:14px; font-size:12px; padding:13px 17px; }
+    .entry-preview { border:1px solid #d8e9e8; border-radius:17px; padding:14px; background:linear-gradient(140deg,#f7fcfb,#f8fbfd); }
+    .preview-title { color:#244f5e; font-size:11px; }
+    .preview-count { color:#718896; font-size:10px; }
+    .preview-line { color:#345267; font-size:11px; }
+    .preview-line strong { color:#087d83; }
+    .preview-warning { color:#ad682c !important; }
+    .preview-foot { color:#718896; font-size:10px; line-height:1.55; }
+    .preview-bill-total { margin-top:10px; display:flex; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:12px; background:#edf7f4; border:1px solid #d5ebe3; color:#315d5c; font-size:11px; }
+    .preview-bill-total strong { color:#08756e; white-space:nowrap; }
+    .launch-screen { background:radial-gradient(ellipse at 50% 38%,rgba(42,222,183,.18),transparent 44%),linear-gradient(145deg,#06172a,#082f43); }
+    .launch-screen:before,.launch-screen:after { border-color:rgba(109,243,220,.13); }
+    .launch-brand { color:#f2fbff; }
+    .launch-sub,.launch-copy span,.launch-foot { color:rgba(219,241,246,.62); }
+    .launch-brand-mark { background:#071a2c; box-shadow:0 0 28px rgba(35,235,191,.18); overflow:hidden; }
+    .launch-brand-mark img { width:100%; height:100%; object-fit:cover; display:block; }
+    .launch-card { border:1px solid rgba(147,237,223,.14); background:rgba(8,34,51,.76); color:#f4fbff; box-shadow:0 22px 80px rgba(0,0,0,.26); backdrop-filter:blur(18px); }
+    .launch-icon-image { width:152px; height:152px; display:block; margin:0 auto; object-fit:cover; border-radius:32px; filter:drop-shadow(0 12px 28px rgba(0,0,0,.23)); animation:icon-float 3s ease-in-out infinite; }
+    @keyframes icon-float { 50% { transform:translateY(-5px); } }
+    .launch-scene { display:grid; place-items:center; height:174px; margin-top:10px; }
+    .launch-glow { background:radial-gradient(ellipse,rgba(24,218,177,.19),transparent 68%); }
+    .launch-progress { background:rgba(198,237,233,.16); }
+    .launch-progress span { background:linear-gradient(90deg,#c7f36a,#39e2bf); }
+    .launch-live-dot { background:#48e1ae; }
+    .preview-warning, .warning-symbol { color:#a96121 !important; }
+    button, input, textarea, select { touch-action:manipulation; }
+    button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible { outline:3px solid rgba(15,167,163,.48); outline-offset:3px; }
+    .install-app-btn:focus-visible,.nav-btn:focus-visible { outline-color:#b5f26b; }
+    .empty-state,.side-panel,.stat-card,.composer-card,.history-card,.item-card { backdrop-filter:blur(8px); }
+    @media (max-width:860px) {
+      .app-shell { padding:0 22px 20px; }
+      .home-layout { grid-template-columns:1fr; }
+      .home-side { grid-template-columns:1fr 1fr; }
+      .side-panel:first-child { margin-top:0; }
+    }
+    @media (max-width:600px) {
+      .app-shell { padding:0 14px 16px; }
+      .topbar { height:72px; }
+      .brand-mark { width:40px; height:40px; border-radius:13px; }
+      .brand-name { font-size:20px; }
+      .brand-tag { font-size:8px; }
+      .install-app-btn { min-height:40px; padding:8px 11px; font-size:10px; }
+      .screen-stage { height:calc(100svh - 138px); min-height:570px; }
+      .screen { padding:3px 0 118px; }
+      .hero { min-height:206px; padding:23px 21px 22px; border-radius:24px; }
+      .hero h1 { font-size:40px; letter-spacing:-2px; }
+      .hero-copy { font-size:12px; max-width:330px; }
+      .stats-row { gap:9px; margin:12px 0 21px; }
+      .stat-card { padding:14px 13px; border-radius:18px; }
+      .stat-value { font-size:24px; }
+      .section-head { margin-top:23px; }
+      .item-card { grid-template-columns:38px minmax(0,1fr) auto 28px 28px; gap:7px; padding:10px 9px; }
+      .item-emoji { width:38px; height:38px; }
+      .composer-card { padding:15px; border-radius:22px; }
+      .composer-top { align-items:flex-start; flex-direction:column; gap:8px; }
+      .online-note { min-height:30px; }
+      .composer-input { min-height:112px; font-size:15px; }
+      .discount-toolbar { align-items:center; }
+      .discount-trigger { min-height:42px; padding:8px 10px; font-size:10px; }
+      .composer-bottom { flex-direction:column; align-items:stretch; }
+      .composer-tools { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+      .mic-btn,.utility-btn,.language-select { min-height:44px; width:100%; justify-content:center; max-width:none; }
+      .speech-tools .language-select { grid-column:1/-1; }
+      .primary-btn { width:100%; min-height:50px; }
+      .home-side { grid-template-columns:1fr; gap:10px; }
+      .side-panel { padding:18px; margin-top:0; }
+      .history-head { padding-top:18px; }
+      .history-head h1 { font-size:36px; }
+      .history-summary { grid-template-columns:1fr 1fr; }
+      .summary-card,.summary-light { min-height:115px; padding:14px; }
+      .summary-card .stat-value { font-size:26px; }
+      .summary-light .stat-value { font-size:23px; }
+      .history-card { padding:15px; }
+      .overlay { padding:9px; align-items:flex-end; }
+      .modal { border-radius:22px 22px 14px 14px; padding:18px; max-height:90svh; }
+      .modal-actions { flex-wrap:wrap; }
+      .modal-actions > button { flex:1 1 auto; }
+      .launch-icon-image { width:136px; height:136px; border-radius:27px; }
+    }
+    @media (max-width:370px) {
+      .brand-tag { letter-spacing:1px; }
+      .install-app-btn span { display:none; }
+      .composer-tools { grid-template-columns:1fr; }
+      .speech-tools .language-select { grid-column:auto; }
+      .discount-toolbar { align-items:flex-start; flex-direction:column; }
+      .discount-trigger { width:100%; justify-content:center; }
+    }
+    @media (prefers-reduced-motion:reduce) { .launch-icon-image { animation:none !important; } }
+
+</style>
+</head>
+<body><div aria-label="Loading TallyTote" class="launch-screen" id="launchScreen" role="status">
+<div class="launch-card">
+<div class="launch-brand-row">
+<span aria-hidden="true" class="launch-brand-mark"><img src="./icon-192.png" alt=""/></span>
+<span class="launch-brand">tallytote</span>
+</div>
+<div class="launch-sub">Your shopping, in order</div>
+<div aria-hidden="true" class="launch-scene">
+<div class="launch-glow"></div><div class="launch-orbit"></div>
+<img class="launch-icon-image" src="./icon-512.png" alt="" aria-hidden="true"/>
+</div>
+<div class="launch-copy"><strong>Getting your list in order</strong><span>A clear day starts with the little details.</span></div>
+<div class="launch-progress"><span></span></div>
+<div class="launch-foot"><span><i class="launch-live-dot"></i>PREPARING YOUR LIST</span><span>READY IN A MOMENT</span></div>
+</div>
+</div>
+<script>
+  // Start the four-second launch timer before the app's main scripts run.
+  // This timer is deliberately independent of rendering, storage and feature initialisation.
+  (() => {
+    const dismissLaunchScreen = () => {
+      const splash = document.getElementById('launchScreen');
+      if (splash) splash.classList.add('is-gone');
+    };
+    window.setTimeout(dismissLaunchScreen, 4000);
+  })();
+</script>
+<div class="app-shell">
+<header class="topbar">
+<button aria-label="TallyTote home" class="brand" id="brandHome" type="button">
+<span aria-hidden="true" class="brand-mark"><img src="./icon-192.png" alt=""/></span>
+<span class="brand-copy"><span class="brand-name">tallytote</span><span class="brand-tag">your shopping, in order</span></span>
+</button>
+<div class="topbar-right"><button class="install-app-btn" id="installAppButton" type="button" hidden><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5v9m0 0 3.5-3.5M10 11.5 6.5 8M3 13.5v2A2 2 0 0 0 5 17.5h10a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Install app</span></button><span class="date-pill" id="topDate"></span></div>
+</header>
+<main aria-live="polite" class="screen-stage">
+<section aria-label="Home" class="screen active" id="homeScreen">
+<div class="home-layout">
+<div class="home-main">
+<div class="hero">
+<div class="eyebrow">SMARTER SHOPPING, LESS TYPING</div>
+<h1>Your list.<br/><span>Already sorted.</span></h1>
+<p class="hero-copy">Type what you bought in your own words. Tally Tote organises products, quantities and prices into a clear list.</p>
+</div>
+<div class="quote-card">
+<div class="quote-kicker">The TallyTote way</div>
+<p class="quote-text">You take care of the shopping. We'll keep every little detail in its place.</p>
+</div>
+<div class="stats-row">
+<div class="stat-card"><div class="stat-label">Spent today</div><div class="stat-value" id="todaySpend">₹0</div><div class="stat-foot" id="todaySpendFoot">A fresh page for today</div></div>
+<div class="stat-card"><div class="stat-label">Items collected</div><div class="stat-value" id="todayCount">0</div><div class="stat-foot" id="todayCountFoot">Nothing on the list yet</div></div>
+</div>
+<div class="section-head">
+<div><div class="eyebrow">Your running list</div><h2>Today's purchases</h2></div>
+<span class="day-stamp" id="todayStamp"></span>
+</div>
+<div class="items-list" id="todayItems"></div>
+<div class="composer-card">
+<div class="composer-top"><div class="composer-title">Add your purchases</div><div class="online-note" id="engineStatus"><span class="online-dot"></span> Smart parser loading</div></div>
+<div class="assistant-bubble"><span class="assistant-avatar">✦</span><span>Write naturally — even if the spelling or grammar is messy. Check the preview, then add it.</span></div>
+<textarea aria-label="Describe your purchases" class="composer-input" id="purchaseInput" placeholder="Example: 2 milk packets at 28 each, 1 bread for 40…"></textarea>
+<div class="input-helper"><span class="helper-spark">✦</span> Try: <strong>3 kg apples at ₹50/kg</strong> or <strong>2 chips, 15 each</strong></div>
+<div class="discount-toolbar"><div><strong>Have a sale discount?</strong><span>Apply it only to the items it covers.</span></div><button class="discount-trigger" id="discountTrigger" type="button"><span class="discount-trigger-icon">%</span> Add discount <span aria-hidden="true">↗</span></button></div>
+<div class="composer-bottom">
+<div class="composer-tools speech-tools">
+<button class="mic-btn" id="micButton" type="button"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><rect height="12" rx="3" width="6" x="9" y="2.5"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"></path></svg><span id="micLabel">Speak purchase</span></button>
+<button class="utility-btn" id="keyboardVoiceButton" title="Use the microphone on your phone keyboard" type="button"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="14" rx="2" width="18" x="3" y="5"></rect><path d="M7 9h.01M10 9h.01M13 9h.01M16 9h.01M7 12h.01M10 12h.01M13 12h.01M16 12h.01M9 15h6"></path></svg>Keyboard mic</button><button class="utility-btn" id="readTextButton" title="Read your entry aloud" type="button"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4Z"></path><path d="M17 9a5 5 0 0 1 0 6M19.5 6.5a9 9 0 0 1 0 11"></path></svg><span id="readTextLabel">Read aloud</span></button><select aria-label="Speech language" class="language-select" id="speechLanguage"><option value="en-IN">English (India)</option><option value="hi-IN">Hindi</option><option value="bn-IN">Bengali</option></select>
+</div>
+<button class="primary-btn" id="addButton" type="button">Add purchases <span aria-hidden="true">↗</span></button>
+</div><div class="offline-speech-warning" id="offlineSpeechWarning" role="status" aria-live="polite"><span class="warning-symbol">⚠️</span>YOU ARE OFFLINE, BE ONLINE TO USE THIS FEATURE</div><div aria-live="polite" class="entry-preview" hidden="" id="entryPreview"></div><p aria-live="polite" class="speech-status" id="speechStatus" role="status">Voice is ready. Speak naturally, then check the preview before adding.</p>
+<div class="hint-row"><svg fill="none" height="13" viewbox="0 0 20 20" width="13"><path d="M10 2.5 17 5v4.8c0 4.1-2.8 6.8-7 7.7-4.2-.9-7-3.6-7-7.7V5l7-2.5Z" stroke="currentColor" stroke-width="1.5"></path><path d="m6.8 9.8 2.1 2.1 4.4-4.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path></svg><span>Type or say it naturally. Broken English, shorthand, typos and multiple purchases are okay. TallyTote works out quantities and pack prices, then shows a preview before saving. Browser voice recognition may need internet; the keyboard mic is a built-in alternative.</span></div>
+<div class="quick-examples"><button class="example-chip" data-example="2 kg tomatoes for ₹60" type="button">2 kg tomatoes · ₹60</button><button class="example-chip" data-example="3 bread packets for ₹90" type="button">3 bread packets · ₹90</button><button class="example-chip" data-example="1 litre milk for ₹60" type="button">1 litre milk · ₹60</button></div>
+</div>
+</div>
+<aside class="home-side">
+<div class="side-panel">
+<div class="eyebrow">A little smarter</div><h3>Talk naturally. We'll sort it out.</h3><p>No need to fill out a form for every item. Just say what you bought in your own words.</p>
+<div class="tip-list">
+<div class="tip-row"><div class="tip-icon">⚖️</div><div><strong>Weights &amp; measures</strong><span>kg, grams, litres and millilitres.</span></div></div>
+<div class="tip-row"><div class="tip-icon">📦</div><div><strong>Packs &amp; pieces</strong><span>Packets, bottles, boxes and individual items.</span></div></div>
+<div class="tip-row"><div class="tip-icon">₹</div><div><strong>Clear totals</strong><span>Item prices add up automatically.</span></div></div>
+</div>
+</div>
+<div class="side-panel">
+<div class="eyebrow">Today's snapshot</div><h3>Your day, at a glance</h3><p>A live summary of what has made it into your list so far.</p>
+<div class="mini-total"><div class="label">Current total</div><strong id="sideTotal">₹0</strong><small id="sideItems">0 purchases recorded</small></div>
+<p style="margin-top:13px">Your previous days stay safely in History when a new day begins.</p>
+</div>
+</aside>
+</div>
+<p class="footer-note">TallyTote · Small details. Sorted.</p>
+</section>
+<section aria-label="History" class="screen" id="historyScreen">
+<div class="history-head">
+<div class="period-wrap">
+<button aria-expanded="false" aria-haspopup="true" class="period-trigger" id="periodTrigger" type="button"><span id="periodLabel">Past 30 days</span><svg fill="none" height="14" viewbox="0 0 20 20" width="14"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg></button>
+<div class="period-menu" id="periodMenu" role="menu">
+<button class="period-option" data-period="today" type="button">Today</button><button class="period-option" data-period="yesterday" type="button">Yesterday</button><button class="period-option" data-period="week" type="button">Past week</button><button class="period-option" data-period="15days" type="button">Past 15 days</button><button class="period-option selected" data-period="30days" type="button">Past 30 days</button><button class="period-option" data-period="year" type="button">Past 1 year</button>
+</div>
+</div>
+<div><div class="eyebrow">Your purchases, remembered</div><h1>History</h1><p>Every trip, every item, all in one place.</p></div>
+</div>
+<div id="historyContent"></div>
+</section>
+</main>
+</div>
+<div class="bottom-nav-wrap"><nav aria-label="Main navigation" class="bottom-nav"><button aria-current="page" class="nav-btn active" id="homeNav" type="button"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"></path></svg>Home</button><button class="nav-btn" id="historyNav" type="button"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"></path><circle cx="19" cy="18" r="3"></circle></svg>History</button></nav></div>
+<div aria-labelledby="discountTitle" aria-modal="true" class="overlay" id="discountOverlay" role="dialog">
+<div class="modal discount-modal">
+<div class="modal-head"><div><div class="eyebrow">A little saving goes a long way</div><h2 id="discountTitle">Add a discount</h2><p>Choose the purchases that have this sale price.</p></div><button aria-label="Close" class="close-btn" data-close="discountOverlay" type="button">✕</button></div>
+<div class="discount-controls"><div class="field"><label for="discountPercentInput">Discount percentage</label><div class="percent-input-wrap"><input id="discountPercentInput" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="12.70"/><span>%</span></div></div><button class="secondary-btn select-all-btn" id="discountSelectAll" type="button">Select all</button></div>
+<div class="discount-selection-status" id="discountSelectionStatus" aria-live="polite">Select the items covered by the discount.</div>
+<div class="discount-picker-list" id="discountPickerList"></div>
+<div class="discount-preview" id="discountPreview" aria-live="polite">Enter a percentage to preview the saving.</div>
+<div class="modal-actions"><button class="secondary-btn" data-close="discountOverlay" type="button">Cancel</button><button class="primary-btn" id="applyDiscountButton" type="button">Apply discount</button></div>
+</div></div>
+<div aria-labelledby="installTitle" aria-modal="true" class="overlay" id="installOverlay" role="dialog">
+<div class="modal install-modal">
+<div class="modal-head"><div><div class="eyebrow">Take TallyTote with you</div><h2 id="installTitle">Install TallyTote</h2><p>Add the app to your home screen for a clean, app-like experience.</p></div><button aria-label="Close" class="close-btn" data-close="installOverlay" type="button">✕</button></div>
+<div class="install-steps"><div><span>1</span><p>Open your browser menu <strong>⋮</strong>.</p></div><div><span>2</span><p>Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p></div><div><span>3</span><p>Confirm. TallyTote will appear with your other apps.</p></div></div>
+<p class="install-note">Your browser may offer a direct install prompt instead. This is a web app installation, not an APK download.</p>
+<div class="modal-actions"><button class="primary-btn" data-close="installOverlay" type="button">Got it</button></div>
+</div></div>
+<div aria-labelledby="editTitle" aria-modal="true" class="overlay" id="editOverlay" role="dialog">
+<div class="modal">
+<div class="modal-head"><div><div class="eyebrow">Make it accurate</div><h2 id="editTitle">Edit purchase</h2><p>Adjust the details. TallyTote will recalculate the total.</p></div><button aria-label="Close" class="close-btn" data-close="editOverlay" type="button">✕</button></div>
+<form id="editForm"><div class="form-grid">
+<div class="field full"><label for="editName">Item name</label><input id="editName" maxlength="70" placeholder="e.g. Apples" required=""/></div>
+<div class="field"><label for="editQty">Quantity</label><input id="editQty" min="0.001" required="" step="any" type="number"/></div>
+<div class="field"><label for="editUnit">Unit</label><select id="editUnit"><option>items</option><option>kg</option><option>g</option><option>litres</option><option>ml</option><option>packets</option><option>packs</option><option>bottles</option><option>boxes</option><option>dozen</option></select></div>
+<div class="field full"><label for="editPrice">Total price (₹) — leave blank if unknown</label><input id="editPrice" min="0" placeholder="0.00" step="0.01" type="number"/></div>
+</div><div class="modal-actions"><button class="danger-btn" id="deletePurchase" type="button">Delete purchase</button><button class="secondary-btn" data-close="editOverlay" type="button">Cancel</button><button class="primary-btn" type="submit">Save changes</button></div></form>
+</div>
+</div>
+<div aria-labelledby="allTitle" aria-modal="true" class="overlay" id="allOverlay" role="dialog">
+<div class="modal all-modal">
+<div class="modal-head"><div><div class="eyebrow">Full purchase record</div><h2 id="allTitle">All purchases</h2><p id="allSubtitle">Every recorded item in this period, grouped by date.</p></div><button aria-label="Close" class="close-btn" data-close="allOverlay" type="button">✕</button></div>
+<div class="all-groups" id="allGroups"></div>
+<div class="modal-actions"><button class="primary-btn" data-close="allOverlay" type="button">Done</button></div>
+</div>
+</div>
+<div aria-live="polite" class="toast" id="toast" role="status"></div>
+<script src="./discount.js"></script>
+<script src="./purchase-intelligence.js"></script>
+<script>
+  (() => {
+    'use strict';
+    // Keep the app bootable even if a host accidentally omits discount.js.
+    // The full engine is loaded from discount.js; this equivalent fallback prevents
+    // an optional asset failure from blocking the entire shopping app.
+    const discountMath = window.TallyToteDiscounts || (() => {
+      const normalizePercent = (value) => {
+        const number = Number(value);
+        if (!Number.isFinite(number) || number < 0 || number > 100) throw new RangeError('Discount percentage must be between 0 and 100.');
+        return Math.round((number + Number.EPSILON) * 100) / 100;
+      };
+      const discountedPrice = (price, percent) => {
+        if (price === null || price === undefined || price === '') return null;
+        const amount = Number(price);
+        if (!Number.isFinite(amount) || amount < 0) return null;
+        return Math.round((amount * (100 - normalizePercent(percent ?? 0)) / 100 + Number.EPSILON) * 100) / 100;
+      };
+      const effectivePrice = (item) => discountedPrice(item && item.price, item && item.discountPercent);
+      const totalOf = (list) => (Array.isArray(list) ? list : []).reduce((sum, item) => {
+        const value = effectivePrice(item);
+        return sum + (value === null ? 0 : Math.round(value * 100));
+      }, 0) / 100;
+      const applyDiscount = (list, selectedIds, percent) => {
+        if (!Array.isArray(list)) throw new TypeError('Items must be an array.');
+        const discount = normalizePercent(percent);
+        const selected = new Set(Array.from(selectedIds || [], String));
+        return list.map(item => selected.has(String(item.id)) && effectivePrice(item) !== null ? { ...item, discountPercent: discount } : item);
+      };
+      return Object.freeze({ normalizePercent, discountedPrice, effectivePrice, totalOf, applyDiscount });
+    })();
+    window.TallyToteDiscounts = discountMath;
+    const STORAGE_KEY = 'tallytote.purchases.v1';
+    const PERIODS = { today: { label: 'Today', days: 1 }, yesterday: { label: 'Yesterday', days: 1 }, week: { label: 'Past week', days: 7 }, '15days': { label: 'Past 15 days', days: 15 }, '30days': { label: 'Past 30 days', days: 30 }, year: { label: 'Past 1 year', days: 365 } };
+    const $ = (id) => document.getElementById(id);
+    const money = (value) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(value || 0).replace(/\.00$/, '');
+    const localDateKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+    const fromDateKey = (key) => { const [y,m,d] = key.split('-').map(Number); return new Date(y, m-1, d, 12); };
+    const dateLabel = (key, options = { day: 'numeric', month: 'short', year: 'numeric' }) => fromDateKey(key).toLocaleDateString('en-IN', options);
+    const uid = () => (crypto && crypto.randomUUID ? crypto.randomUUID() : `b${Date.now()}${Math.random().toString(16).slice(2)}`);
+    const cleanName = (s) => s.replace(/\s+/g, ' ').replace(/^[\s,;:.\-]+|[\s,;:.\-]+$/g, '').replace(/\b(the|a|an)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+    let items = loadItems();
+    let activeScreen = 'home';
+    let currentPeriod = '30days';
+    let editingId = null;
+    let toastTimer = null;
+    let recognition = null;
+    let isListening = false;
+    let micPending = false;
+    let uiAudioContext = null;
+    function playUiSound(kind = 'tap') {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      try {
+        if (!uiAudioContext) uiAudioContext = new AudioContextClass();
+        if (uiAudioContext.state === 'suspended') uiAudioContext.resume();
+        const now = uiAudioContext.currentTime;
+        const notes = kind === 'add' ? [660, 880] : kind === 'mic' ? [520, 690] : kind === 'remove' ? [390, 310] : kind === 'nav' ? [470] : [560];
+        notes.forEach((frequency, index) => {
+          const oscillator = uiAudioContext.createOscillator();
+          const gain = uiAudioContext.createGain();
+          const startAt = now + index * (kind === 'add' ? .075 : .045);
+          oscillator.type = 'sine';
+          oscillator.frequency.setValueAtTime(frequency, startAt);
+          oscillator.frequency.exponentialRampToValueAtTime(Math.max(180, frequency * .88), startAt + .085);
+          gain.gain.setValueAtTime(.0001, startAt);
+          gain.gain.exponentialRampToValueAtTime(kind === 'add' ? .026 : .016, startAt + .012);
+          gain.gain.exponentialRampToValueAtTime(.0001, startAt + .11);
+          oscillator.connect(gain); gain.connect(uiAudioContext.destination);
+          oscillator.start(startAt); oscillator.stop(startAt + .12);
+        });
+      } catch (error) { /* Sound is an enhancement; never block a purchase action. */ }
+    }
+
+    let speechWanted = false;
+    let speechBaseText = '';
+    let speechRestartTimer = null;
+    let speechNoSpeechCount = 0;
+    let speechSessionId = 0;
+    let speechFinalParts = [];
+    let speechInterim = '';
+    let speechSynthesisActive = false;
+
+    function loadItems() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (!Array.isArray(data)) return [];
+        return data.filter(x => x && typeof x.name === 'string' && typeof x.date === 'string').map(x => ({
+          id: String(x.id || uid()), name: String(x.name).slice(0,70), quantity: Number(x.quantity) > 0 ? Number(x.quantity) : 1,
+          unit: String(x.unit || 'items'), price: x.price === null || x.price === '' || x.price === undefined ? null : (Number.isFinite(Number(x.price)) ? Number(x.price) : null),
+          discountPercent: Number.isFinite(Number(x.discountPercent)) && Number(x.discountPercent) >= 0 && Number(x.discountPercent) <= 100 ? Math.round(Number(x.discountPercent) * 100) / 100 : 0,
+          packSize: x.packSize && Number(x.packSize.quantity) > 0 ? { quantity: Number(x.packSize.quantity), unit: String(x.packSize.unit || 'g') } : null,
+          unitConversion: x.unitConversion && x.unitConversion.estimated === true ? { scope: String(x.unitConversion.scope || 'quantity'), fromQuantity: Number(x.unitConversion.fromQuantity), fromUnit: String(x.unitConversion.fromUnit || ''), toQuantity: Number(x.unitConversion.toQuantity), toUnit: String(x.unitConversion.toUnit || ''), densityKgPerL: Number(x.unitConversion.densityKgPerL) || null, estimated: true } : null,
+          date: x.date, createdAt: Number(x.createdAt) || Date.now()
+        }));
+      } catch (error) { console.warn('TallyTote could not read saved data:', error); return []; }
+    }
+    function saveItems() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
+      catch (error) { showToast('Storage is full. Export or clear old browser data.'); console.error(error); }
+    }
+    function showToast(message) {
+      const node = $('toast'); node.textContent = message; node.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove('show'), 2600);
+    }
+    function esc(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function itemFinalPrice(item) { return discountMath.effectivePrice(item); }
+    function totalOf(list) { return discountMath.totalOf(list); }
+    function countKnown(list) { return list.filter(x => x.price === null).length; }
+    function itemsForDate(key) { return items.filter(x => x.date === key).sort((a,b) => a.createdAt-b.createdAt); }
+    const ICON_CATALOG = Object.freeze({
+      "🍎": "apple|apples|kashmiri apple|shimla apple|green apple|red apple|fuji apple|gala apple|pear|pears|nashpati|asian pear|plum|plums|aloo bukhara|peach|peaches|apricot|apricots|khubani|cherry|cherries|strawberry|strawberries|blueberry|blueberries|raspberry|blackberry|mulberry|shahtoot|grape|grapes|black grapes|green grapes|seedless grapes|watermelon|kharbuja|muskmelon|cantaloupe|honeydew|papaya|papita|pineapple|ananaas|guava|amrood|pink guava|white guava|mango|aam|alphonso mango|hapus|kesar mango|langra mango|dasheri mango|chausa mango|totapuri mango|badami mango|banganapalli mango|raw mango|green mango|banana|kela|elaichi banana|robusta banana|red banana|plantain|raw banana|cooking banana|orange|santra|mandarin|mosambi|sweet lime|sweet lemon|lemon|nimbu|lime|limes|sweet lime juice fruit|pomelo|chakotra|grapefruit|kiwi|kiwifruit|dragon fruit|pitaya|passion fruit|fig|anjeer|fresh fig|jamun|black plum|java plum|lychee|litchi|rambutan|longan|custard apple|sitaphal|sugar apple|cherimoya|sugarcane|ganna|tender coconut|coconut water|fresh coconut|coconut|nariyal|young coconut|mature coconut|chikoo|sapota|sapodilla|star fruit|carambola|wood apple|bael|elephant apple|aonla|amla|indian gooseberry|ber|jujube|karonda|phalsa|persimmon|kiwi berry|cranberry|gooseberry|black currant|red currant|date fruit|dates|khajoor|fresh dates|dried dates|jackfruit|kathal|durian|mangosteen|breadfruit|avocado|makhanphal|olive|olives|green olive|black olive|quince|medlar|soursop|tamarind fruit|imli|kokum|raw papaya|raw jackfruit|pomegranate|anar|anardana fruit",
+      "🥕": "potato|potatoes|aloo|baby potato|new potato|sweet potato|shakarkandi|yam|suran|elephant foot yam|arbi|taro root|colocasia|kochu|tapioca|cassava|sabudana root|radish|mooli|white radish|red radish|carrot|gajar|baby carrot|purple carrot|beetroot|beet|turnip|shalgam|parsnip|onion|pyaz|red onion|white onion|small onion|shallot|sambar onion|spring onion|scallion|green onion|garlic|lehsun|ginger|adrak|fresh ginger|turmeric root|haldi root|fresh turmeric|tomato|tamatar|cherry tomato|green tomato|plum tomato|cucumber|kheera|kakdi|english cucumber|bottle gourd|lauki|dudhi|calabash|ridge gourd|turai|tori|sponge gourd|gilki|pointed gourd|parwal|snake gourd|padwal|ash gourd|petha|winter melon|pumpkin|kaddu|red pumpkin|yellow pumpkin|bitter gourd|karela|small bitter gourd|round gourd|tinda|apple gourd|ivy gourd|tendli|kundru|cluster beans|guar|guar phali|french beans|green beans|beans|broad beans|sem|hyacinth beans|flat beans|lima beans|peas|green peas|matar|fresh peas|snow peas|sugar snap peas|corn|sweet corn|makka|bhutta|baby corn|raw banana|plantain|banana flower|mocha|banana stem|banana heart|drumstick|moringa pod|sahjan|okra|bhindi|lady finger|brinjal|baingan|eggplant|aubergine|purple brinjal|white brinjal|green brinjal|capsicum|shimla mirch|bell pepper|red capsicum|yellow capsicum|green capsicum|jalapeno|chilli pepper|green chilli|hari mirch|red chilli fresh|bird eye chilli|thai chilli|red bell pepper|yellow bell pepper|zucchini|courgette|squash|chayote|chow chow|chowchow|knol khol|kohlrabi|ganth gobhi|cabbage|patta gobhi|red cabbage|purple cabbage|napa cabbage|chinese cabbage|cauliflower|gobi|broccoli|broccoli florets|broccolini|brussels sprouts|lettuce|iceberg lettuce|romaine lettuce|red lettuce|celery|celery stalk|fennel bulb|saunf bulb|asparagus|artichoke|leek|mushroom|button mushroom|shiitake mushroom|oyster mushroom|portobello mushroom|enoki mushroom|morel mushroom|fresh bamboo shoot|bamboo shoot|lotus stem|kamal kakdi|lotus root|water chestnut|singhara|raw papaya|raw mango|raw banana|raw jackfruit|kachri|kakri|chinese potato|colocasia leaves|arbi leaves|taro leaves|pumpkin flower|banana blossom|onion flower|garlic scape|vegetable mix|mixed vegetables|salad vegetables|soup vegetables|baby corn|fresh chilli|red chilli|green pepper|capsicum pepper|fresh peas|fresh corn|fresh beans",
+      "🌿": "spinach|palak|baby spinach|amaranth leaves|chaulai|red amaranth|green amaranth|methi|fenugreek leaves|mustard greens|sarson|sarson ka saag|bathua|chenopodium|coriander|dhaniya|coriander leaves|cilantro|parsley|mint|pudina|basil|tulsi|thai basil|holy basil|dill|suva|shepu|curry leaves|kadi patta|spring onion greens|leek greens|lettuce leaves|rocket leaves|arugula|kale|microgreens|mixed greens|purslane|kulfa|gongura|sorrel leaves|red sorrel|taro leaves|colocasia leaves|drumstick leaves|moringa leaves|agathi leaves|manathakkali leaves|ponnanganni|malabar spinach|poi saag|basella|chinese spinach|water spinach|kalmi saag|chakvat|chikna saag|fenugreek sprout|alfalfa sprouts|moong sprouts|mixed sprouts|bean sprouts|broccoli sprouts|wheatgrass|lemongrass|lemon grass|chives|garlic chives|oregano fresh|thyme fresh|rosemary fresh|sage fresh|marjoram|tarragon|bay leaves fresh|betel leaves|paan leaves|banana leaves|bamboo leaves|fennel leaves|carrot tops|beet greens|radish leaves|turnip greens|celery leaves|fennel greens|dill leaves|mustard leaves|cress|watercress|endive|chicory leaves|pak choi|bok choy|swiss chard|collard greens|rapini|broccoli rabe|salad leaves",
+      "🫘": "toor dal|arhar dal|tuvar dal|pigeon pea|moong dal|mung dal|split moong|whole moong|green gram|yellow moong|urad dal|black gram|white urad|split urad|whole urad|masoor dal|red lentil|brown lentil|whole masoor|split masoor|chana dal|bengal gram|split chickpea|kala chana|black chickpea|kabuli chana|white chana|chickpea|chickpeas|chole|rajma|kidney beans|red kidney beans|chitra rajma|kashmiri rajma|white kidney beans|lobia|black eyed peas|cowpea|white lobia|black lobia|moth beans|matki|moth dal|kulthi|horse gram|masoor whole|green lentils|brown chickpeas|field beans|avarekalu|hyacinth bean|val dal|papdi|dry peas|yellow peas|white peas|green peas dry|dried green peas|dried chickpeas|dried black chickpeas|dried beans|soybean|soya beans|edamame|black beans|pinto beans|navy beans|cannellini beans|baked beans|borlotti beans|adzuki beans|mung beans|sprouting beans|mixed dal|panchmel dal|panchratna dal|dal mix|sambar dal|rasam dal mix|dhuli moong|chilke wali moong|dhuli urad|urad chilka|dhuli masoor|masoor chilka|split bengal gram|whole bengal gram|roasted chana|bhuna chana|dalia chana|fried gram|gram|besan chana|soy chunks|soya chunks|nutrela|textured soy protein|tvp|soya granules|soya mince|soy flour|roasted soy nuts|peanut|groundnut|moong whole|sprouted moong|sprouted chana|sprouted matki|lentils|pulses|beans mix|mixed beans|mixed lentils|black gram whole|horse gram whole|white peas dried|yellow split peas|green gram split|split pigeon peas|toor whole|chana whole|kabuli gram|desi chana|brown chana|green chickpea|hara chana",
+      "🍚": "rice|basmati rice|indrayani rice|kolam rice|sona masoori rice|ponni rice|surti kolam|ambemohar rice|jeera rice|jeera samba rice|gobindobhog rice|govind bhog rice|red rice|brown rice|black rice|white rice|parboiled rice|boiled rice|raw rice|idli rice|dosa rice|poha|flattened rice|beaten rice|aval|chivda poha|murmura|puffed rice|kurmura|mamra|muri|laai|puffed wheat|puffed millet|samak rice|barnyard millet|foxtail millet|ragi|finger millet|jowar|sorghum|bajra|pearl millet|little millet|kodo millet|proso millet|barnyard millet flour|millet mix|quinoa|amaranth grain|rajgira|buckwheat|kuttu|sago|sabudana|tapioca pearls|dalia|broken wheat|bulgur|wheat|whole wheat|gehun|atta|wheat flour|chakki atta|multigrain atta|maida|refined flour|all purpose flour|bread flour|cake flour|semolina|sooji|rava|fine rava|bombay rava|idli rava|rice flour|chawal atta|besan|gram flour|chickpea flour|corn flour|cornstarch|makki atta|maize flour|jowar flour|bajra flour|ragi flour|millet flour|sattu|roasted gram flour|oats|rolled oats|instant oats|steel cut oats|oat flour|barley|jau|barley flour|rye|rye flour|multigrain flour|almond flour|coconut flour|soy flour|arrowroot powder|ararot|tapioca flour|potato starch|psyllium husk|isabgol|bran|wheat bran|oat bran|wheat germ|muesli|granola|corn flakes|rice flakes cereal|breakfast cereal|cereal mix|chocos cereal|ragi flakes|rolled millet|broken rice|rice rava|rice suji|millet rava|vermicelli|seviyan|semiya|rice vermicelli|wheat vermicelli|whole wheat pasta|pasta|macaroni|spaghetti|penne|fusilli|farfalle|fettuccine|lasagna sheets|noodles|hakka noodles|instant noodles|ramen noodles|rice noodles|glass noodles|udon noodles|soba noodles|egg noodles|whole wheat noodles|millet noodles|atta noodles|dosa batter|idli batter|appam batter|ragi batter|pancake mix|waffle mix|upma mix|dhokla mix|gulab jamun mix|cake mix|brownie mix|bread mix|puri mix|bhatura mix|thepla flour mix|thalipeeth bhajani|bhajani flour|multigrain cereal|sattu flour|cornmeal|polenta|tapioca starch|arrowroot flour|rice bran|wheat starch",
+      "🧂": "salt|table salt|iodized salt|rock salt|sendha namak|black salt|kala namak|pink salt|himalayan salt|sea salt|kosher salt|low sodium salt|sugar|white sugar|brown sugar|cane sugar|raw sugar|jaggery|gur|gud|jaggery powder|jaggery cubes|palm jaggery|coconut sugar|date sugar|mishri|rock sugar|castor sugar|icing sugar|powdered sugar|confectioners sugar|honey|wild honey|forest honey|mustard honey|acacia honey|maple syrup|date syrup|agave syrup|molasses|stevia|sugar substitute|black pepper|kali mirch|white pepper|peppercorn|green peppercorn|long pepper|pippali|cumin|jeera|shahi jeera|caraway|ajwain|carom seeds|fennel seeds|saunf|dill seeds|suva seeds|coriander seeds|dhania seeds|mustard seeds|rai|sarson seeds|black mustard|yellow mustard seeds|fenugreek seeds|methi dana|nigella seeds|kalonji|sesame seeds|til|white sesame|black sesame|poppy seeds|khus khus|flax seeds|alsi|chia seeds|basil seeds|sabja|melon seeds|pumpkin seeds|sunflower seeds|hemp seeds|carom powder|cumin powder|jeera powder|coriander powder|dhania powder|turmeric powder|haldi powder|red chilli powder|lal mirch powder|kashmiri chilli powder|degi mirch|black pepper powder|white pepper powder|dry ginger powder|sonth|garlic powder|onion powder|amchur|dry mango powder|anardana powder|pomegranate powder|hing|asafoetida|kasuri methi|dried fenugreek leaves|dried mint|dried coriander|curry powder|garam masala|kitchen king masala|chole masala|chana masala|rajma masala|pav bhaji masala|sambar powder|rasam powder|biryani masala|pulao masala|tandoori masala|tikka masala|chaat masala|jaljeera masala|kebab masala|meat masala|fish masala|egg masala|sabzi masala|paneer masala|butter chicken masala|chicken masala|mutton masala|vindaloo masala|malvani masala|goda masala|kala masala|kolhapuri masala|chettinad masala|panch phoron|five spice|garam masala whole|whole spices|cinnamon|dalchini|cassia|clove|laung|cardamom|elaichi|green cardamom|black cardamom|badi elaichi|nutmeg|jaiphal|mace|javitri|star anise|chakri phool|bay leaf|tej patta|saffron|kesar|vanilla bean|vanilla extract|vanilla essence|paprika|smoked paprika|cayenne|chilli flakes|oregano dried|basil dried|thyme dried|rosemary dried|sage dried|parsley dried|italian seasoning|mixed herbs|pizza seasoning|peri peri seasoning|taco seasoning|cajun seasoning|curry leaves powder|amchur powder|lemon pepper|celery salt|seasoning mix|soup seasoning|stock powder|chicken stock cube|vegetable stock cube|bouillon cube|baking soda|meetha soda|bicarbonate soda|baking powder|cream of tartar|citric acid|food colour|food coloring|edible glitter|gelatin|agar agar|china grass|pectin|yeast|active dry yeast|instant yeast|baker yeast|vanaspati|cooking soda|tamarind powder|kokum powder|dry coconut powder|desiccated coconut|coconut powder|coconut flakes|coconut chips|rose water|kewra water|food essence|orange essence|almond essence",
+      "🥜": "almond|almonds|badam|cashew|cashews|kaju|pistachio|pistachios|pista|walnut|walnuts|akhrot|pecan|pecans|hazelnut|hazelnuts|macadamia|macadamia nuts|brazil nuts|pine nuts|chilgoza|chironji|charoli|peanut|peanuts|groundnut|groundnuts|moongfali|roasted peanuts|salted peanuts|masala peanuts|peanut kernels|monkey nuts|fox nuts|makhana|lotus seeds|water lily seeds|pumpkin seeds|sunflower seeds|melon seeds|magaz seeds|sesame seeds|til seeds|flax seeds|alsi seeds|chia seeds|basil seeds|sabja seeds|hemp seeds|poppy seeds|khus khus seeds|dried coconut|copra|dry coconut|desiccated coconut|dry dates|kharek|raisins|kishmish|black raisins|golden raisins|sultanas|dried fig|anjeer dry|dried apricot|khubani dry|dried cranberry|dried blueberry|dried strawberry|dried mango|dried pineapple|dried papaya|dried kiwi|dried apple|dried banana|fruit chips|dried mulberry|dried goji berry|goji berries|dried cherry|dried plum|prunes|dried peach|dried pear|dried dates powder|date paste|mixed dry fruits|dry fruit mix|trail mix|nut mix|roasted nuts|salted nuts|masala nuts|mixed nuts|almond flakes|almond slivers|almond meal|almond butter|peanut butter|cashew butter|hazelnut spread|pistachio paste|tahini|sesame paste|sunflower seed butter|pumpkin seed butter|chikki|peanut chikki|til chikki|dry fruit chikki|gajak|rewari|revdi|til gud|nut brittle|praline|marzipan|coconut ladoo mix|panjiri|edible gum|gond|gond katira|char magaz|mixed seeds|seed mix|roasted chana dal|roasted gram|bhuna chana|dalia|sattu|soy nuts|roasted soybeans|wasabi peas|roasted lotus seeds|makhana masala",
+      "🥛": "milk|cow milk|buffalo milk|toned milk|double toned milk|full cream milk|skimmed milk|low fat milk|pasteurized milk|a2 milk|lactose free milk|flavoured milk|chocolate milk|strawberry milk|badam milk|soy milk|almond milk|oat milk|coconut milk|cashew milk|milk powder|dairy whitener|milkmaid|condensed milk|evaporated milk|cream|fresh cream|heavy cream|whipping cream|double cream|sour cream|clotted cream|malai|curd|dahi|yogurt|yoghurt|plain yogurt|greek yogurt|hung curd|flavoured yogurt|strawberry yogurt|mango yogurt|lassi|sweet lassi|salted lassi|chaas|buttermilk|kefir|probiotic yogurt|paneer|cottage cheese|tofu|soya paneer|cheese|cheddar cheese|mozzarella|processed cheese|cheese slices|cheese cubes|cheese spread|cream cheese|parmesan|gouda|edam cheese|feta|ricotta|blue cheese|pizza cheese|cheese block|butter|salted butter|unsalted butter|white butter|makhan|ghee|cow ghee|buffalo ghee|desi ghee|clarified butter|margarine|spread|butter spread|cheese spread|milk chocolate|dairy product|dairy|shrikhand|amrakhand|mishti doi|misti doi|rabri|khoya|mawa|chhena|chhana|chhena poda|rasmalai milk|paneer cubes|paneer bhurji|dairy creamer|coffee creamer|custard|custard powder|ice cream|kulfi|frozen yogurt|milkshake|protein milk|flavoured curd|probiotic drink|whey|whey powder|whey protein|buttermilk packet|tetra pack milk|milk carton|milk pouch",
+      "🍞": "bread|white bread|brown bread|whole wheat bread|multigrain bread|milk bread|sandwich bread|sourdough bread|rye bread|seeded bread|garlic bread|french bread|baguette|ciabatta|pita bread|naan|plain naan|butter naan|garlic naan|kulcha|lachha paratha|paratha|frozen paratha|aloo paratha|paneer paratha|thepla|khakhra|roti|chapati|phulka|tortilla|wrap|burger bun|hot dog bun|pav|ladi pav|dinner rolls|bun|buns|sweet bun|maskabun|maska bun|cream bun|fruit bun|cinnamon roll|croissant|danish pastry|puff pastry|veg puff|egg puff|paneer puff|patty|patties|puff|rusk|toast|melba toast|breadsticks|bread crumbs|breadcrumbs|croutons|bagel|muffin|blueberry muffin|chocolate muffin|cupcake|cake|sponge cake|plum cake|fruit cake|tea cake|pound cake|cheesecake|brownie|blondie|donut|doughnut|muffins|waffle|pancake|crepe|pancake batter|waffle batter|puff pastry sheet|pie crust|tart shell|pastry|cream roll|swiss roll|jam roll|samosa pastry|spring roll sheet|samosa sheet|pizza base|pizza bread|burger patty bun|hot dog roll|bread loaf|bread slice|bread packet|pav packet|baked buns|garlic knots|pretzel|pretzel bun|flatbread|focaccia|bread flour mix|cake rusk|jeera rusk|milk rusk|elaichi rusk|toast biscuit|bakery item|bakery|baked goods",
+      "🍿": "chips|potato chips|banana chips|kettle chips|tortilla chips|nachos|corn chips|wafers|wafers packet|crisps|kurkure|namkeen|mixture|murmura mixture|chiwda|chivda|poha chivda|bhel mix|bhel puri mix|sev|nylon sev|ratlami sev|bhujia|aloo bhujia|bikaneri bhujia|gathiya|farsan|chakli|murukku|mathri|mathiya|khakhra|papad|papadum|appalam|fryums|vada papad|sabudana papad|potato papad|moong papad|rice papad|roasted papad|masala papad|popcorn|microwave popcorn|caramel popcorn|cheese popcorn|peanuts snack|masala peanuts|roasted chana|roasted makhana|makhana snack|fox nuts snack|trail mix snack|cracker|crackers|salted crackers|cream crackers|cheese crackers|digestive biscuits|marie biscuits|glucose biscuits|parle g|good day biscuits|bourbon biscuits|oreo biscuits|jim jam biscuits|monaco biscuits|krackjack biscuits|hide and seek biscuits|britannia biscuits|milk bikis|nice biscuits|jeera biscuits|atta biscuits|ragi biscuits|multigrain biscuits|oat biscuits|cookies|chocolate cookies|choco chip cookies|butter cookies|cashew cookies|nankhatai|shrewsbury biscuits|shortbread|ginger biscuits|cream biscuits|wafer biscuits|cream wafer|energy bar|protein bar|granola bar|cereal bar|muesli bar|fruit bar|peanut bar|chikki bar|namkeen mix|diet chivda|roasted snacks|baked snacks|snack mix|instant snack|cup snack|ready to eat snack|murukku packet|mixture packet|sev packet|bhujia packet|fryums packet|puffed snack|cheese puffs|cheese balls|corn puffs|masala sticks|banana wafers|potato wafers|tapioca chips|jackfruit chips|sweet potato chips|beetroot chips|kale chips|rice crackers|multigrain crackers|khari biscuit|puff biscuit|jeera khari|toast khari|ribbon pakoda|thatta|thattai|omapodi|boondi|masala boondi|kara boondi|peanut masala|chana jor garam|chana chor garam|jhal muri|bhel|sev puri mix|pani puri kit|papdi|golgappa puri|puri packet|dahi puri kit|kachori|mini kachori|samosa frozen|spring roll snack|cutlet frozen",
+      "🍬": "chocolate|milk chocolate|dark chocolate|white chocolate|chocolate bar|chocolate chips|compound chocolate|cocoa powder|cocoa nibs|drinking chocolate|hot chocolate mix|chocolate syrup|chocolate spread|nutella|hazelnut chocolate spread|candy|candies|toffee|toffees|lollipop|lollipops|chewing gum|bubble gum|mint|mints|jelly|jelly candy|gummy bears|gummies|marshmallow|marshmallows|fudge|caramel|caramel candy|brittle|peanut brittle|cotton candy|rock candy|sugar candy|imli candy|amla candy|mango candy|orange candy|eclairs|fruit drops|boiled sweets|lozenge|mouth freshener|mukhwas|saunf mix|meetha paan|sugar coated fennel|dessert|dessert mix|gulab jamun|rasgulla|rasgulla tin|rasmalai|jalebi|imarti|ladoo|motichoor ladoo|besan ladoo|boondi ladoo|rava ladoo|coconut ladoo|til ladoo|dry fruit ladoo|peda|mathura peda|kaju katli|kaju roll|barfi|burfi|milk cake|kalakand|soan papdi|mysore pak|halwa|gajar halwa|moong halwa|sooji halwa|badam halwa|carrot halwa|sujji halwa|puran poli|modak|ukadiche modak|karanji|gujiya|ghughra|shrikhand sweet|sandesh|mishti|cham cham|chum chum|chhena gaja|chhena poda|malpua|rabri sweet|kulfi sweet|ice gola|falooda|vermicelli kheer|rice kheer|payasam|phirni|sheer khurma|sohan halwa|patisa|gajak sweet|rewari sweet|petha sweet|agrapetha|balushahi|badusha|khaja|thekua|adhirasam|mysore pak sweet|adhirasam|unniyappam|unni appam|kozhukattai|sweet pongal|chikki sweet|coconut barfi|pista barfi|badam barfi|chocolate pastry|pastry sweet|cupcake sweet|cake slice|donut sweet|brownie sweet|frozen dessert|ice cream cone|ice cream tub|kulfi stick|sorbet|gelato|pudding|custard dessert|jelly dessert|mousse|tiramisu|cheesecake slice|tart sweet|waffle sweet|pancake sweet",
+      "🥤": "water|drinking water|mineral water|packaged water|soda water|sparkling water|club soda|tonic water|coconut water|tender coconut water|juice|orange juice|mango juice|apple juice|grape juice|pineapple juice|mosambi juice|mixed fruit juice|guava juice|pomegranate juice|cranberry juice|tomato juice|sugarcane juice|lemon juice|lime juice|aam panna|jaljeera drink|nimbu pani|shikanji|lemonade|iced tea|tea|chai|black tea|green tea|white tea|herbal tea|masala chai|chai premix|tea bags|loose tea|assam tea|darjeeling tea|nilgiri tea|doodh chai|ginger tea|elaichi tea|tulsi tea|lemon tea|kahwa|coffee|instant coffee|filter coffee|ground coffee|coffee beans|coffee powder|decaf coffee|cold coffee|cold brew|espresso|cappuccino mix|latte mix|coffee sachet|hot chocolate|malt drink|health drink|horlicks|bournvita|complan|boost drink|protein drink|electrolyte drink|energy drink|sports drink|soft drink|soda|cola|lemon soda|orange soda|ginger ale|root beer|fizzy drink|carbonated drink|aerated drink|syrup|rooh afza|rose syrup|kesar syrup|khus syrup|falooda syrup|sharbat|squash|fruit squash|mango squash|orange squash|raspberry squash|concentrate|fruit concentrate|drink mix|juice powder|tang|instant drink powder|lassi drink|chaas drink|buttermilk drink|milkshake drink|smoothie|fruit smoothie|protein shake|flavoured water|vitamin water|kombucha|sattu drink|ragi malt|kanji drink|jaljeera powder|kokum sherbet|aam ras drink|thandai|badam milk drink|sugarcane drink|ice tea|iced coffee",
+      "🫙": "oil|cooking oil|vegetable oil|sunflower oil|groundnut oil|peanut oil|mustard oil|sarson oil|coconut oil cooking|coconut oil|rice bran oil|soybean oil|soya oil|canola oil|olive oil|extra virgin olive oil|sesame oil|til oil|gingelly oil|cottonseed oil|safflower oil|sunflower refined oil|palm oil|palmolein|blended oil|ghee oil|vinegar|white vinegar|apple cider vinegar|rice vinegar|balsamic vinegar|malt vinegar|coconut vinegar|wine vinegar|soy sauce|soya sauce|dark soy sauce|light soy sauce|tamari|fish sauce|oyster sauce|chilli sauce|red chilli sauce|green chilli sauce|schezwan sauce|szechuan sauce|hot sauce|sriracha|tabasco|tomato ketchup|ketchup|tomato sauce|pizza sauce|pasta sauce|marinara sauce|white sauce|bechamel sauce|mayonnaise|mayo|eggless mayonnaise|mustard sauce|mustard paste|dijon mustard|yellow mustard|honey mustard|barbecue sauce|bbq sauce|peri peri sauce|worcestershire sauce|teriyaki sauce|hoisin sauce|sweet chilli sauce|chilli garlic sauce|garlic sauce|mint chutney|coriander chutney|green chutney|tamarind chutney|imli chutney|date chutney|coconut chutney|peanut chutney|tomato chutney|pickle|achar|mango pickle|lime pickle|lemon pickle|chilli pickle|green chilli pickle|mixed pickle|garlic pickle|ginger pickle|amla pickle|carrot pickle|onion pickle|gongura pickle|prawn pickle|fish pickle|meat pickle|papaya pickle|olive pickle|jam|mixed fruit jam|strawberry jam|mango jam|orange marmalade|pineapple jam|guava jelly|fruit preserve|marmalade|spread|peanut spread|chocolate spread|cheese spread|hummus|tahini sauce|salsa|guacamole|dip|cheese dip|nacho dip|sour cream dip|ranch dressing|salad dressing|thousand island dressing|vinaigrette|caesar dressing|mayonnaise dressing|pesto|red pesto|green pesto|basil pesto|tomato paste|tomato puree|tomato pulp|tomato passata|coconut cream|coconut milk|curry paste|ginger garlic paste|ginger paste|garlic paste|onion paste|green chilli paste|red chilli paste|tamarind paste|imli paste|lemon paste|chilli paste|mustard paste|miso paste|peanut sauce|cooking paste|instant gravy|gravy mix|soup paste|stock concentrate|curry sauce|biryani paste|tikka paste|tandoori paste|sambar paste|rasam paste|pav bhaji paste|korma paste|butter chicken sauce|ready gravy|ready curry sauce|pasta spread|sandwich spread|olive tapenade|capers|capers jar|jalapeno slices|pickled jalapeno|pickled cucumber|gherkins|pickled onions|pickled beetroot|sun dried tomato|canned tomato|canned beans|canned corn|canned peas|canned chickpeas|canned mushroom|canned pineapple|canned fruit|canned olives|canned tuna|canned coconut milk|canned soup|canned food|soup tin|baked beans tin|tomato tin|pickle jar",
+      "🐟": "fish|fresh fish|frozen fish|rohu|katla|catla|hilsa|ilish|pomfret|white pomfret|black pomfret|surmai|king fish|seer fish|rawas|salmon|tuna|sardine|sardines|mackerel|bangda|anchovy|bombil|bombay duck|prawns|shrimp|jumbo prawns|small prawns|crab|crab meat|lobster|squid|octopus|mussels|clams|oyster|oysters|fish fillet|fish fingers|fish balls|fish cutlet|fish curry cut|fish head|fish roe|dried fish|dry fish|sukha fish|dried prawns|dry prawns|prawn|kolambi|surmai slices|hilsa fish|rohu fish|catfish|tilapia|basa fish|bhetki|barramundi|cod|haddock|mullet|trout|snapper|grouper|anchovy dried|fish pickle|prawn pickle|crab sticks|surimi|seafood mix|seafood|chicken|chicken breast|chicken thigh|chicken leg|chicken wings|chicken drumstick|chicken mince|chicken keema|chicken curry cut|chicken whole|whole chicken|chicken liver|chicken sausage|chicken salami|chicken nuggets|chicken popcorn|chicken kebab|chicken tikka|mutton|goat meat|lamb|lamb chops|mutton keema|mutton curry cut|mutton mince|mutton liver|mutton ribs|pork|pork chops|pork belly|pork sausage|bacon|ham|beef|beef mince|steak|turkey|duck|quail|country chicken|desi chicken|broiler chicken|meat|mince meat|keema|sausages|sausage|salami|ham slices|cold cuts|meatballs|frozen meat|frozen chicken|frozen seafood|fish masala cut|egg|eggs|chicken eggs|brown eggs|white eggs|country eggs|duck eggs|quail eggs|egg white|egg yolk|liquid egg|boiled eggs|omelette mix|egg noodles|eggless meat substitute|plant based meat",
+      "🧊": "frozen peas|frozen corn|frozen mixed vegetables|frozen spinach|frozen broccoli|frozen beans|frozen french fries|french fries|potato wedges|hash browns|frozen potato|frozen paratha|frozen roti|frozen chapati|frozen naan|frozen kulcha|frozen samosa|frozen spring roll|frozen momo|momos|dumplings|frozen momos|frozen nuggets|chicken nuggets|veg nuggets|frozen burger patty|frozen pizza|pizza|frozen pasta|frozen kebab|seekh kebab|veg kebab|frozen cutlet|veg cutlet|frozen idli|frozen dosa|frozen uttapam|frozen vada|frozen dhokla|frozen dessert|ice cubes|crushed ice|ice lolly|popsicle|frozen fruit|frozen berries|frozen mango|frozen strawberry|frozen seafood|frozen fish|frozen prawns|frozen chicken|frozen meat|frozen snack|ready meal|ready to cook|ready to eat|instant meal|instant curry|instant dal|instant khichdi|instant poha|instant upma|instant noodles cup|cup noodles|instant soup|soup packet|soup mix|tomato soup|sweet corn soup|manchow soup|hot and sour soup|chicken soup|vegetable soup|instant pasta|instant pasta cup|instant rice|microwave rice|ready biryani|ready pulao|ready curry|ready gravy|ready dosa batter|idli dosa batter|cooking paste packet|frozen roti packet",
+      "🧴": "soap|bath soap|beauty soap|handmade soap|glycerin soap|medicated soap|liquid soap|body wash|shower gel|hand wash|liquid handwash|sanitizer|hand sanitizer|sanitiser|body lotion|moisturizer|moisturiser|face cream|cold cream|night cream|day cream|sunscreen|sunblock|lip balm|petroleum jelly|vaseline|face wash|facial cleanser|face scrub|face pack|face mask|toner|serum|micellar water|makeup remover|shampoo|anti dandruff shampoo|conditioner|hair oil|coconut hair oil|amla hair oil|almond hair oil|hair serum|hair gel|hair cream|hair wax|hair spray|hair colour|hair dye|henna|mehndi|henna powder|hair mask|comb|hair brush|toothpaste|tooth powder|toothbrush|toothbrush soft|toothbrush medium|electric toothbrush head|mouthwash|dental floss|toothpick|tongue cleaner|denture cleaner|shaving cream|shaving foam|aftershave|razor|razor blades|disposable razor|shaving brush|deodorant|body spray|perfume|fragrance|roll on|antiperspirant|talcum powder|baby powder|foot powder|nail cutter|nail polish remover|cotton buds|cotton swabs|cotton balls|cotton pads|sanitary pads|period pads|panty liners|tampons|menstrual cup|intimate wash|feminine wash|wet wipes|face wipes|makeup wipes|tissues|tissue paper|facial tissue|toilet tissue|toilet paper|paper napkin|napkins|handkerchief|bandage|band aid|plaster strips|cotton roll|gauze|antiseptic liquid|detol|savlon|disinfectant|rubbing alcohol|isopropyl alcohol|first aid kit|thermometer|hot water bag|mosquito repellent|mosquito patch|insect repellent lotion|pain relief balm|balm|vaporub|vicks|hair removal cream|wax strips|waxing kit|shower cap|loofah|bath sponge|bath brush|body scrub|foot scrub|hand cream|foot cream|heel balm|cuticle oil|nail file|nail clippers|eye drops|contact lens solution|lens cleaner|mouth freshener spray|breath spray|dental care kit|dental floss picks|toothpaste tablets",
+      "🧽": "detergent|washing powder|washing liquid|laundry detergent|liquid detergent|detergent powder|detergent bar|washing soap|laundry soap|fabric softener|fabric conditioner|stain remover|bleach|color bleach|whitener|laundry sanitizer|washing machine cleaner|dishwash liquid|dishwashing liquid|dish soap|dishwashing bar|dishwash bar|dishwasher tablet|dishwasher salt|dishwasher rinse aid|dishwasher detergent|scrub pad|scrubber|steel scrubber|steel wool|sponge|dish sponge|kitchen sponge|scotch brite|cleaning cloth|microfiber cloth|duster|dusting cloth|floor cleaner|phenyl|toilet cleaner|bathroom cleaner|tile cleaner|glass cleaner|window cleaner|surface cleaner|all purpose cleaner|kitchen cleaner|degreaser|disinfectant cleaner|bleaching powder|toilet freshener|toilet block|toilet rim block|drain cleaner|pipe cleaner|drain opener|insect killer|cockroach spray|mosquito coil|mosquito liquid|mosquito spray|rat poison|ant killer|ant powder|termite spray|room freshener|air freshener|toilet spray|fabric freshener|incense|agarbatti|agarbathi|incense sticks|dhoop|dhoop sticks|camphor|kapoor|pooja camphor|matchbox|matches|lighter|gas lighter|candle|candles|emergency candle|wick|cotton wick|pooja oil|pooja supplies|floor mop|mop refill|broom|jhadu|dustpan|floor wiper|squeegee|bucket|cleaning brush|toilet brush|bottle brush|scrub brush|dish brush|gloves cleaning|rubber gloves|garbage bag|trash bag|bin liner|compost bag|garbage bin|dustbin liner|tissue roll|kitchen roll|paper towel|paper towels|kitchen towel|aluminium foil|aluminum foil|cling film|plastic wrap|food wrap|baking paper|parchment paper|ziplock bag|zip lock bags|storage bags|freezer bags|sandwich bags|trash liners|garbage liners|disposable gloves|cleaning spray|spray bottle|air purifier refill|toilet cleaner liquid|toilet cleaner gel|floor disinfectant|handwash refill|dishwash refill|laundry liquid refill|fabric softener refill|surface wipes|disinfectant wipes|kitchen wipes|floor wipes",
+      "🧻": "toilet paper|tissue paper|facial tissues|paper napkins|napkin|paper towel|kitchen towel|paper roll|kitchen roll|aluminium foil|aluminum foil|cling wrap|cling film|plastic wrap|baking paper|parchment paper|butter paper|wax paper|ziplock bag|zip lock bag|food storage bag|freezer bag|sandwich bag|garbage bag|trash bag|bin liner|dustbin bag|paper bag|carry bag|shopping bag|jute bag|cloth bag|reusable bag|disposable plate|paper plate|plastic plate|areca plate|banana leaf plate|disposable cup|paper cup|plastic cup|glass|water bottle|lunch box|tiffin box|food container|storage container|airtight container|jar|glass jar|plastic jar|bottle|oil dispenser|spice box|masala dabba|kitchen towel|dish towel|hand towel|table cloth|table cover|paper straw|straw|toothpick|skewer|wooden spoon|disposable spoon|disposable fork|plastic spoon|plastic fork|paper spoon|paper bowl|disposable bowl|foil container|food parcel box|takeaway box|plastic container|aluminium container|aluminum container|cling wrap roll|foil roll|tissue box|tissue dispenser|napkin holder|paper doily|cupcake liner|baking cups|cake liner|silicone baking mat|parchment sheet|garbage bin|waste bin|dustbin|storage basket|laundry basket|clothespin|clothes pin|hanger|plastic hanger|garment cover|shoe bag|shoe polish|shoe brush|shoe cleaner|shoe deodorizer|shoe deodoriser|umbrella|raincoat|doormat|floor mat|bath mat|rubber mat|mosquito net|insect screen|storage bag|vacuum bag|drawer liner|shelf liner|shelf paper|table napkin|coaster|placemat|table mat|dish rack|drying mat|dish drainer|sink strainer|sink cleaner|drain strainer|scrub gloves|kitchen gloves|oven mitt|pot holder|dishwashing gloves|sponge cloth|microfiber towel|dust cloth|cleaning rag|cotton rag",
+      "✏️": "pen|ball pen|gel pen|blue pen|black pen|red pen|pencil|hb pencil|2b pencil|mechanical pencil|pencil lead|refill|eraser|rubber|sharpener|pencil sharpener|scale|ruler|geometry box|compass box|marker|permanent marker|whiteboard marker|highlighter|sketch pen|colour pencil|colored pencil|crayons|wax crayons|oil pastel|pastel|watercolor|water colour|poster colour|paint|paint brush|drawing book|notebook|copy|exercise book|register|diary|journal|rough book|long book|school notebook|graph book|ledger|paper|a4 paper|printer paper|chart paper|construction paper|craft paper|origami paper|colour paper|colored paper|cardstock|cardboard|file|folder|document folder|plastic folder|envelope|stamp|stapler|staples|paper clip|binder clip|push pin|thumb tack|glue|glue stick|fevicol|white glue|adhesive tape|cellotape|sellotape|masking tape|double sided tape|scissors|cutter|paper cutter|craft knife|sticky notes|post it|index cards|flash cards|book cover|book label|name label|labels|whiteboard duster|chalk|chalk box|duster|calculator|battery|aa battery|aaa battery|button cell|torch|flashlight|extension cord|plug|adapter|mobile charger|charging cable|usb cable|earphones|headphones|school bag|backpack|lunch bag|pencil pouch|geometry instrument|art supplies|craft supplies|gift wrap|wrapping paper|ribbon|gift bag|greeting card|bookmark|glitter|sequins|beads|thread|needle|sewing kit|safety pin|pin|rubber band|elastic band|paper punch|hole punch|lamination pouch|laminating sheet|whiteboard|notice board|chalkboard|board marker|ink bottle|printer ink|toner cartridge",
+      "🍼": "baby food|baby cereal|infant cereal|baby formula|infant formula|follow on formula|toddler milk|baby milk|baby snacks|baby biscuits|baby rusks|baby puree|fruit puree|baby porridge|baby oats|baby rice|baby pasta|baby juice|baby water|baby bottle|feeding bottle|milk bottle|bottle nipple|feeding nipple|pacifier|soother|teether|baby spoon|baby bowl|sippy cup|straw cup|baby plate|baby bib|diaper|diapers|nappy|nappies|pull up diaper|baby wipes|wet wipes baby|diaper rash cream|nappy cream|baby lotion|baby shampoo|baby soap|baby wash|baby oil|baby powder|baby cream|baby sunscreen|baby bath|baby toothbrush|baby toothpaste|baby comb|baby brush|baby towel|baby blanket|baby cotton buds|baby cotton|baby laundry detergent|baby fabric wash|baby sterilizer|bottle brush|bottle cleaner|breast pads|breast pump|feeding cup|baby food pouch|baby food jar|baby cereal mix|baby porridge mix|baby puree pouch|baby snack puff|baby teething biscuit|baby teething snack|baby bath sponge|baby nail clipper|baby thermometer|baby mosquito patch|baby mosquito net",
+      "🐾": "dog food|puppy food|adult dog food|senior dog food|wet dog food|dry dog food|dog treats|dog biscuits|dog chew|dog chew sticks|dog shampoo|dog soap|dog conditioner|dog brush|dog comb|dog leash|dog collar|dog bowl|dog toy|dog waste bags|dog poop bags|dog litter|dog pads|pet food|cat food|kitten food|adult cat food|wet cat food|dry cat food|cat treats|cat biscuits|cat litter|kitty litter|cat shampoo|cat brush|cat comb|cat bowl|cat toy|cat scratcher|catnip|bird food|bird seed|bird seeds|parrot food|budgie food|fish food|aquarium food|rabbit food|hamster food|guinea pig food|pet shampoo|pet soap|pet wipes|pet conditioner|pet vitamins|pet treats|pet supplement|pet bowl|pet leash|pet collar|pet litter|pet waste bags|pet bedding|wood shavings pet|hay|alfalfa hay|rabbit hay|bird cage liner|aquarium salt|fish flakes|fish pellets",
+      "🧰": "batteries|aa batteries|aaa batteries|coin cell|button battery|torch battery|remote battery|led bulb|light bulb|led lamp|night bulb|tube light|extension board|extension cord|power strip|plug adapter|universal adapter|mobile charger|phone charger|usb charger|charging cable|type c cable|lightning cable|micro usb cable|usb cable|earphones|wired earphones|bluetooth earphones|headphones|remote control|clock|wall clock|alarm clock|torch|flashlight|lighter|matchbox|matches|candle|emergency light|mosquito bat|mosquito racket|insect zapper|thermometer|weighing scale|kitchen scale|measuring cup|measuring spoon|funnel|strainer|sieve|tea strainer|colander|grater|peeler|knife|kitchen knife|scissors kitchen|chopping board|cutting board|rolling pin|belan|chakla|tawa|frying pan|kadhai|pressure cooker|cooker gasket|pressure cooker whistle|cooker weight|steel plate|stainless steel plate|steel bowl|stainless steel bowl|spoon|fork|ladle|spatula|chimta|tongs|whisk|hand blender|mixer jar|mixer grinder|mixer blade|gas lighter|gas stove knob|gas hose|gas regulator|water filter candle|water purifier filter|tap filter|water bottle brush|thermos|flask|vacuum flask|ice tray|ice cube tray|lunch box|tiffin|tiffin carrier|food flask|insulated bottle|water jug|jug|glass tumbler|mug|cup|saucer|kettle|electric kettle|induction pan|oven tray|baking tray|cake tin|idli stand|steamer|dosa tawa|appam pan|paniyaram pan|mortar pestle|sil batta|grinding stone|masala box|spice rack|storage jar|pickle jar|oil can|oil bottle|salt shaker|pepper shaker|dish rack|sink basket|fridge container|fridge mat|fridge deodorizer|refrigerator deodoriser|water can|water dispenser bottle|gas cylinder booking|tool kit|screwdriver|hammer|tape measure|adhesive|super glue|fevikwik|nails|screws|hook|wall hook|door stopper|furniture pad|rubber foot|zip tie|cable tie|insulating tape|duct tape"
+    });
+    const EXTRA_ICON_CATALOG = Object.freeze({
+      "🍗": "chicken|whole chicken|chicken breast|chicken thigh|chicken leg|chicken wings|chicken drumstick|chicken mince|chicken keema|chicken sausage|turkey|duck meat|poultry|frozen chicken|chicken lollipop|chicken nuggets",
+      "🥩": "mutton|goat meat|lamb|beef|pork|keema|minced meat|meat mince|bacon|ham|salami|sausages|sausage|meatballs|steak|meat cut|frozen meat|liver|fish fillet substitute",
+      "🦐": "prawn|prawns|shrimp|crab|lobster|squid|octopus|clam|mussel|oyster seafood|shellfish|seafood mix|frozen prawns|dried prawns|crab sticks",
+      "🐟": "rohu|katla|pomfret|surmai|king fish|hilsa|ilish|rawas|basa|salmon|tuna|sardine|mackerel|bangda|ribbon fish|bombil|anchovy|fish fillet|fish steak|fish fingers|fish curry cut|dry fish|dried fish|fish roe|fish pickle",
+      "🫙": "cooking oil|sunflower oil|mustard oil|groundnut oil|peanut oil|rice bran oil|soybean oil|soya oil|olive oil|sesame oil|til oil|coconut oil cooking|refined oil|vegetable oil|oil pouch|ghee tin|pickle bottle|sauce bottle|vinegar bottle|jam jar|honey jar|spread jar",
+      "🥣": "oats porridge|porridge mix|breakfast mix|instant upma|instant poha|instant idli|instant dosa|instant dhokla|ready to eat meal|ready meal|meal kit|curry mix|sambar mix|rasam powder|instant khichdi|khichdi mix|instant dal|instant rice|instant pasta|instant soup cup|cup noodles",
+      "🧺": "cloth bag|shopping tote|reusable shopping bag|laundry detergent pouch|laundry basket|clothes hamper|cloth hanger|plastic basket|folding basket|storage tub|storage crate|organizer box|drawer tray|shoe rack|shoe bag|laundry clips|washing clips|clothesline|clothes rope|mending kit|sewing needle|sewing thread|safety matches|match sticks",
+      "🧯": "fire extinguisher|first aid box|first aid kit|bandage|adhesive bandage|cotton bandage|gauze|medical tape|antiseptic liquid|antiseptic cream|thermometer|hot water bag|ice pack|surgical cotton|cotton roll",
+      "🎀": "gift wrap|wrapping paper|gift bag|gift box|ribbon|greeting card|birthday candle|decorative tape|gift tag|gift tissue|packing tape|parcel tape|sticky tape|gift pouch"
+    });
+    const SPECIFIC_ICON_CATALOG = Object.freeze({
+      "🍌": "banana|bananas|kela|elaichi banana|robusta banana|red banana|plantain banana|raw banana|cooking banana|banana chips|banana wafers|banana puree|banana shake|banana milkshake|banana flower|banana stem",
+      "🥭": "mango|mangoes|aam|alphonso mango|hapus|kesar mango|langra mango|dasheri mango|chausa mango|totapuri mango|badami mango|banganapalli mango|raw mango|green mango|mango pulp|mango puree|mango slices|mango pickle|mango juice|mango shake|aamras",
+      "🍊": "orange|oranges|santra|mandarin|tangerine|kinnow|clementine|blood orange|sweet orange",
+      "🍋": "lemon|lemons|nimbu|lime|limes|sweet lime|mosambi|sweet lemon|yellow lemon|green lime|lemon juice|lime juice",
+      "🍇": "grape|grapes|black grapes|green grapes|red grapes|seedless grapes|raisins grapes|grape juice",
+      "🍉": "watermelon|watermelons|kharbuja|muskmelon|cantaloupe|honeydew melon|watermelon slices",
+      "🍍": "pineapple|pineapples|ananaas|ananas|pineapple slices|pineapple chunks",
+      "🍓": "strawberry|strawberries|blueberry|blueberries|raspberry|raspberries|blackberry|blackberries|mulberry|shahtoot|cranberry|cranberries|jamun|black plum|java plum|phalsa|gooseberry|amla berry",
+      "🥝": "kiwi|kiwifruit|kiwi fruit|dragon fruit|pitaya|passion fruit|star fruit|carambola",
+      "🍒": "cherry|cherries|maraschino cherry|cherry fruit",
+      "🍑": "peach|peaches|apricot|apricots|khubani|nectarine|plum|plums|aloo bukhara|persimmon|quince",
+      "🥑": "avocado|avocados|makhanphal|avocado pulp|avocado dip|guacamole",
+      "🥥": "coconut|coconuts|nariyal|tender coconut|fresh coconut|young coconut|mature coconut|copra|dry coconut|desiccated coconut|coconut water|coconut malai|coconut cream",
+      "🍐": "pear|pears|nashpati|asian pear|wood apple|bael|elephant apple|custard apple|sitaphal|sugar apple|cherimoya|chikoo|sapota|sapodilla|jackfruit|kathal|lychee|litchi|rambutan|longan|pomegranate|anar|guava|amrood|papaya|papita|fig|anjeer|dates|khajoor|sugarcane|ganna|ber|jujube|karonda|kokum|tamarind fruit|imli|olive|olives",
+      "🥔": "potato|potatoes|aloo|baby potato|new potato|white potato|red potato|russet potato|potato wedges|potato fries|potato cubes",
+      "🍠": "sweet potato|sweet potatoes|shakarkandi|yam|suran|elephant foot yam|arbi|taro root|colocasia|kochu|tapioca|cassava|sabudana root",
+      "🍅": "tomato|tomatoes|tamatar|cherry tomato|green tomato|plum tomato|tomato puree|tomato paste|tomato ketchup|tomato sauce",
+      "🥒": "cucumber|cucumbers|kheera|kakdi|english cucumber|gherkin|zucchini|courgette|bottle gourd|lauki|dudhi|calabash|ridge gourd|turai|tori|sponge gourd|gilki|pointed gourd|parwal|snake gourd|padwal|ash gourd|petha|winter melon|round gourd|tinda|apple gourd|ivy gourd|tendli|kundru|chayote|chow chow|chowchow",
+      "🥕": "carrot|carrots|gajar|baby carrot|purple carrot|radish|mooli|white radish|red radish|beetroot|beet|turnip|shalgam|parsnip",
+      "🧅": "onion|onions|pyaz|red onion|white onion|small onion|shallot|sambar onion|spring onion|scallion|green onion|pearl onion",
+      "🧄": "garlic|lehsun|garlic cloves|peeled garlic|garlic paste|garlic powder",
+      "🥬": "cabbage|patta gobhi|red cabbage|purple cabbage|napa cabbage|chinese cabbage|lettuce|iceberg lettuce|romaine lettuce|red lettuce|spinach|palak|baby spinach|amaranth leaves|chaulai|methi|fenugreek leaves|mustard greens|sarson|bathua|coriander|dhaniya|coriander leaves|cilantro|parsley|mint|pudina|basil|tulsi|dill|suva|curry leaves|kadi patta|kale|microgreens|gongura|pak choi|bok choy|swiss chard|collard greens|banana leaves|betel leaves|paan leaves",
+      "🥦": "broccoli|broccoli florets|broccolini|cauliflower|gobi|brussels sprouts|knol khol|kohlrabi|ganth gobhi|artichoke|asparagus",
+      "🌽": "corn|sweet corn|makka|bhutta|baby corn|corn kernels|popcorn corn|corn cob",
+      "🫑": "capsicum|shimla mirch|bell pepper|red capsicum|yellow capsicum|green capsicum|red bell pepper|yellow bell pepper|green bell pepper",
+      "🍆": "brinjal|baingan|eggplant|aubergine|purple brinjal|white brinjal|green brinjal",
+      "🌶️": "chilli|chilli pepper|chili pepper|green chilli|hari mirch|red chilli|red chili|fresh chilli|fresh chili|bird eye chilli|thai chilli|jalapeno|jalapeño|pepperoncini",
+      "🍄": "mushroom|mushrooms|button mushroom|shiitake mushroom|oyster mushroom|portobello mushroom|enoki mushroom|morel mushroom",
+      "🫛": "peas|green peas|matar|fresh peas|snow peas|sugar snap peas|pea pods|edamame",
+      "🫚": "ginger|adrak|fresh ginger|ginger root|turmeric root|haldi root|fresh turmeric|galangal|lemongrass",
+      "🥚": "egg|eggs|hen egg|brown egg|white egg|country egg|desi egg|duck egg|quail egg|egg white|egg yolk|boiled egg|egg powder",
+      "🧈": "butter|salted butter|unsalted butter|white butter|makhan|ghee|clarified butter|margarine|butter spread",
+      "🧀": "cheese|cheddar|mozzarella|parmesan|processed cheese|cheese slice|cheese slices|cheese cube|cheese cubes|cheese spread|paneer|cottage cheese|cream cheese|ricotta|feta|cheese block|cheese dip",
+      "🥛": "milk|cow milk|buffalo milk|toned milk|full cream milk|skimmed milk|double toned milk|uht milk|flavoured milk|chocolate milk|buttermilk|chaas|lassi|curd|dahi|yogurt|yoghurt|greek yogurt|plain yogurt|sour cream|cream|fresh cream|whipping cream|condensed milk|milk powder|milkshake",
+      "🍯": "honey|wild honey|forest honey|mustard honey|acacia honey|maple syrup|date syrup|agave syrup|molasses|jaggery|gur|gud|jaggery powder|jaggery cubes|palm jaggery|mishri|rock sugar",
+      "🍞": "bread|white bread|brown bread|whole wheat bread|milk bread|sandwich bread|multigrain bread|sourdough bread|pav|ladi pav|bun|burger bun|hot dog bun|dinner roll|toast|rusk|khari|puff pastry|croissant|bagel|baguette|pita bread|kulcha|naan|roti|chapati|paratha|thepla|bhakri|puri|bhatura|dhokla|idli|dosa|uttapam",
+      "🍪": "biscuit|biscuits|cookie|cookies|cream biscuit|glucose biscuit|marie biscuit|digestive biscuit|jeera biscuit|nankhatai|rusk toast|cracker|crackers|wafer|wafers|protein bar|granola bar|energy bar|chikki|peanut chikki|til chikki|khakhra|mathri|sev|bhujia|namkeen|mixture|chiwda|chakli|murukku|banana chips|potato chips|chips|crisps|popcorn|makhana|roasted makhana|papad|papadum",
+      "🍫": "chocolate|milk chocolate|dark chocolate|white chocolate|chocolate bar|cocoa powder|chocolate syrup|chocolate spread|nutella|brownie|chocolate brownie|chocolate chips|cocoa nibs|chocolate biscuit",
+      "🍬": "candy|candies|toffee|toffees|lollipop|lollipops|jelly|gummy|gummies|marshmallow|marshmallows|chewing gum|bubble gum|mint candy|imarti|jalebi|laddu|ladoo|barfi|burfi|peda|rasgulla|gulab jamun|soan papdi|mysore pak|kaju katli|modak|halwa|shrikhand|payasam|kheer|sweet|sweets",
+      "🥨": "pretzel|pretzels|nachos|tortilla chips|corn chips|cheese balls|cheese puffs|pringles|instant noodles snack|roasted chana|bhuna chana|masala peanuts|salted peanuts|roasted peanuts|trail mix|snack mix",
+      "☕": "tea|chai|tea leaves|tea powder|black tea|green tea|masala tea|instant tea|coffee|coffee powder|ground coffee|instant coffee|filter coffee|espresso coffee|decaf coffee|coffee beans|cocoa drink mix",
+      "🥤": "juice|fruit juice|orange juice|mango juice|apple juice|mixed fruit juice|soda|soft drink|cold drink|cola|lemonade|energy drink|sports drink|electrolyte drink|flavoured water|mineral water|bottled water|soda water|tonic water|coconut water drink|squash drink|sharbat|syrup|milkshake bottle|iced tea|kombucha",
+      "🥫": "canned food|tin food|canned beans|baked beans|canned corn|canned peas|canned tomato|tomato puree tin|canned fruit|fruit cocktail|jam|jelly spread|marmalade|peanut butter|almond butter|chocolate spread|mayonnaise|mayo|ketchup|tomato ketchup|mustard sauce|soy sauce|vinegar|hot sauce|chilli sauce|chili sauce|schezwan sauce|green chutney|red chutney|pickle|achar|mango pickle|lemon pickle|mixed pickle|papad|coconut milk|canned coconut milk|canned tuna|canned sardine|canned soup|instant soup|ready gravy|curry paste|pasta sauce|pizza sauce",
+      "🧴": "shampoo|conditioner|hair oil|coconut hair oil|hair serum|hair gel|hair cream|hair colour|hair dye|body lotion|moisturizer|moisturiser|sunscreen|face wash|cleanser|toner|face cream|cold cream|petroleum jelly|vaseline|body wash|handwash|hand wash|liquid soap|sanitizer|hand sanitizer|deodorant|perfume|body spray|talcum powder|face powder|aftershave|shaving cream|shaving foam|hair removal cream|lip balm|nail polish|cotton buds|cotton balls|wet wipes|baby lotion|baby shampoo|baby oil|baby powder",
+      "🧼": "soap|bath soap|hand soap|beauty soap|washing soap|detergent|detergent bar|laundry bar|dish soap bar|dishwash bar|dishwashing bar|detergent powder|washing powder|washing detergent|laundry detergent|liquid detergent|liquid wash|fabric softener|fabric conditioner|bleach|stain remover|dishwash liquid|dishwashing liquid|dishwasher tablet|dishwasher detergent",
+      "🪥": "toothbrush|tooth brush|electric toothbrush|toothpaste|tooth paste|dental floss|floss|mouthwash|mouth wash|tongue cleaner|tongue scraper|tooth powder|denture cleaner|denture tablets",
+      "🧹": "broom|jhadu|mop|floor mop|mop refill|floor wiper|squeegee|dustpan|dusting brush|toilet brush|cleaning brush|scrub brush|bottle brush|dish brush|vacuum cleaner bag",
+      "🧽": "sponge|dish sponge|kitchen sponge|scrub pad|scrubber|steel scrubber|steel wool|scotch brite|cleaning cloth|microfiber cloth|duster|dusting cloth|floor cleaner|phenyl|toilet cleaner|bathroom cleaner|tile cleaner|glass cleaner|window cleaner|surface cleaner|all purpose cleaner|kitchen cleaner|degreaser|disinfectant cleaner|bleaching powder|drain cleaner|pipe cleaner|insect killer|cockroach spray|mosquito coil|mosquito liquid|mosquito spray|ant killer|ant powder|termite spray|room freshener|air freshener|toilet spray|fabric freshener|disinfectant wipes|surface wipes|kitchen wipes",
+      "🧻": "toilet paper|tissue paper|facial tissues|paper napkins|napkin|paper towel|kitchen towel|paper roll|kitchen roll|aluminium foil|aluminum foil|cling wrap|cling film|plastic wrap|baking paper|parchment paper|butter paper|wax paper|ziplock bag|zip lock bag|food storage bag|freezer bag|sandwich bag|garbage bag|trash bag|bin liner|dustbin bag|paper bag|carry bag|shopping bag|jute bag|cloth bag|reusable bag|disposable plate|paper plate|plastic plate|areca plate|disposable cup|paper cup|plastic cup|straw|toothpick|disposable spoon|disposable fork|paper bowl|foil container|takeaway box|plastic container|tissue box|napkin holder|garbage bin|waste bin|dustbin|storage basket|laundry basket|clothespin|hanger|umbrella|raincoat|doormat|bath mat",
+      "🔋": "battery|batteries|aa battery|aaa battery|button cell|coin cell|torch battery|remote battery|rechargeable battery|power bank|usb charger|mobile charger|phone charger|charging cable|type c cable|lightning cable|micro usb cable|usb cable|extension board|extension cord|power strip|plug adapter|universal adapter",
+      "💡": "led bulb|light bulb|led lamp|night bulb|tube light|emergency light|torch|flashlight|candle|candles|emergency candle",
+      "🥄": "spoon|teaspoon|tablespoon|ladle|spatula|chimta|tongs|whisk|fork|knife|kitchen knife|chopping board|cutting board|rolling pin|belan|chakla|tawa|frying pan|kadhai|pressure cooker|cooker gasket|cooker whistle|steel plate|stainless steel plate|steel bowl|stainless steel bowl|mug|cup|saucer|kettle|electric kettle|measuring cup|measuring spoon|funnel|strainer|sieve|tea strainer|colander|grater|peeler|mortar pestle|sil batta|grinding stone|masala box|spice box|masala dabba|spice rack|storage jar|pickle jar|oil bottle|salt shaker|pepper shaker|dish rack|sink basket|fridge container|fridge mat|ice tray|lunch box|tiffin|tiffin carrier|food flask|water bottle|thermos|flask|vacuum flask|water jug|jug|glass tumbler|bowl|plate|idli stand|steamer|dosa tawa|appam pan|paniyaram pan|oven tray|baking tray|cake tin",
+      "🧺": "laundry basket|clothes peg|clothespin|clothes pin|hanger|plastic hanger|garment cover|storage basket|storage box|storage container|airtight container|drawer organizer|shelf liner|drawer liner|shoe bag|shoe polish|shoe brush|shoe cleaner|shoe deodorizer|shoe deodoriser|doormat|floor mat|bath mat|rubber mat|mosquito net|insect screen|curtain hook|sewing kit|needle|thread|safety pin|rubber band|elastic band",
+      "🐾": "dog food|puppy food|cat food|kitten food|pet food|bird food|fish food|rabbit food|hamster food|pet treats|dog treats|cat treats|dog shampoo|cat litter|kitty litter|pet shampoo|pet bowl|pet leash|pet collar|pet toy|pet wipes",
+      "🍼": "baby food|baby cereal|infant cereal|baby formula|infant formula|toddler milk|baby milk|baby snacks|baby biscuits|baby rusks|baby puree|fruit puree|baby porridge|baby oats|baby rice|baby pasta|baby juice|baby water|baby bottle|feeding bottle|bottle nipple|feeding nipple|pacifier|soother|teether|baby spoon|baby bowl|sippy cup|straw cup|baby plate|baby bib|diaper|diapers|nappy|nappies|pull up diaper|baby wipes|diaper rash cream|nappy cream|baby wash|baby bath|baby toothbrush|baby toothpaste|baby comb|baby brush|baby towel|baby blanket|baby cotton|baby laundry detergent",
+    });
+    function normalizeProductLabel(value) {
+      return String(value || '').toLocaleLowerCase('en-IN').normalize('NFKD')
+        .replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ')
+        .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    }
+    const buildIconLookup = catalog => Object.entries(catalog)
+      .flatMap(([icon, terms]) => terms.split('|').map(term => [normalizeProductLabel(term), icon]))
+      .filter(([term]) => term)
+      .map(([term, icon]) => [` ${term} `, icon])
+      .sort((a, b) => b[0].length - a[0].length);
+    const MERGED_SPECIFIC_ICON_CATALOG = { ...SPECIFIC_ICON_CATALOG };
+    for (const [icon, terms] of Object.entries(EXTRA_ICON_CATALOG)) {
+      MERGED_SPECIFIC_ICON_CATALOG[icon] = `${MERGED_SPECIFIC_ICON_CATALOG[icon] || ''}|${terms}`;
+    }
+    const SPECIFIC_ICON_LOOKUP = buildIconLookup(MERGED_SPECIFIC_ICON_CATALOG);
+    const ICON_LOOKUP = buildIconLookup(ICON_CATALOG);
+    function categoryFor(name) {
+      const normalized = ` ${normalizeProductLabel(name)} `;
+      for (const [phrase, icon] of SPECIFIC_ICON_LOOKUP) {
+        if (phrase.length > 2 && normalized.includes(phrase)) return icon;
+      }
+      for (const [phrase, icon] of ICON_LOOKUP) {
+        if (phrase.length > 2 && normalized.includes(phrase)) return icon;
+      }
+      return '🛍️';
+    }
+    function displayQuantity(item) {
+      const q = Number(item.quantity);
+      const qty = Number.isInteger(q) ? String(q) : String(Number(q.toFixed(3)));
+      const plural = item.unit === 'items' ? (q === 1 ? 'item' : 'items') : item.unit;
+      let result = `${qty} ${plural}${item.packSize ? ` · ${item.packSize.quantity} ${item.packSize.unit} each` : ''}`;
+      if (item.unitConversion?.estimated) {
+        const fromQty = Number(item.unitConversion.fromQuantity);
+        const fromText = Number.isFinite(fromQty) ? `${Number(fromQty.toFixed(3))} ${item.unitConversion.fromUnit}` : item.unitConversion.fromUnit;
+        result += ` (estimated from ${fromText})`;
+      }
+      return result;
+    }
+    function renderItem(item) {
+      const finalPrice = itemFinalPrice(item);
+      const hasDiscount = finalPrice !== null && Number(item.discountPercent) > 0;
+      const amount = item.price === null ? '<span class="item-price unknown">Add price</span>' : `<span class="item-price-wrap">${hasDiscount ? `<span class="item-price-original">${money(item.price)}</span>` : ''}<span class="item-price">${money(finalPrice)}</span></span>`;
+      const discountMeta = hasDiscount ? ` · <span class="discount-tag">${Number(item.discountPercent).toFixed(2).replace(/\.00$/, '')}% OFF</span>` : '';
+      return `<article class="item-card" data-id="${esc(item.id)}"><div class="item-emoji">${categoryFor(item.name)}</div><div><div class="item-name">${esc(item.name)}</div><div class="item-meta">${esc(displayQuantity(item))} · ${item.price === null ? 'Price not added' : 'Purchase recorded'}${discountMeta}</div></div>${amount}<button class="icon-btn edit-item" type="button" aria-label="Edit ${esc(item.name)}" title="Edit purchase"><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="m12.8 3.2 4 4M3.5 16.5l3.6-.7L16.6 6.3a1.8 1.8 0 0 0-2.5-2.5L4.6 13.3l-1.1 3.2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="discard-item" type="button" aria-label="Discard ${esc(item.name)}" title="Discard purchase">×</button></article>`;
+    }
+    function renderHome() {
+      const today = localDateKey(); const todays = itemsForDate(today); const total = totalOf(todays); const missing = countKnown(todays);
+      $('topDate').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+      $('todaySpend').textContent = money(total); $('todaySpendFoot').textContent = missing ? `${missing} item${missing===1?'':'s'} need a price` : (todays.length ? 'All recorded prices included' : 'A fresh page for today');
+      $('todayCount').textContent = String(todays.length); $('todayCountFoot').textContent = todays.length ? `${todays.length} purchase${todays.length===1?'':'s'} recorded` : 'Nothing on the list yet';
+      $('todayStamp').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' });
+      $('sideTotal').textContent = money(total); $('sideItems').textContent = `${todays.length} purchase${todays.length===1?'':'s'} recorded`;
+      $('todayItems').innerHTML = todays.length ? todays.map(renderItem).join('') : `<div class="empty-state"><div class="empty-illustration"><svg viewBox="0 0 40 40" fill="none"><path d="M7 15h26l-2.5 18h-21L7 15Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m13 15 4-8m10 8-4-8M14 21v6m6-6v6m6-6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M14 11h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><h3>Your list starts here</h3><p>Nothing added yet. Type or tell TallyTote what you bought, and your first purchase will appear right here.</p></div>`;
+    }
+    function wordsToNumber(words) {
+      const small = {zero:0, oh:0, half:0.5, one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15, sixteen:16, seventeen:17, eighteen:18, nineteen:19};
+      const tens = {twenty:20, thirty:30, forty:40, fifty:50, sixty:60, seventy:70, eighty:80, ninety:90};
+      let total = 0, current = 0, decimal = false, decimalDigits = '';
+      for (const word of words) {
+        if (word === 'and') continue;
+        if (word === 'point' || word === 'dot') { decimal = true; continue; }
+        if (decimal) { const digit = small[word]; if (digit === undefined || digit > 9) return null; decimalDigits += String(digit); continue; }
+        if (small[word] !== undefined) current += small[word];
+        else if (tens[word] !== undefined) current += tens[word];
+        else if (word === 'hundred') current = Math.max(1, current) * 100;
+        else if (word === 'thousand') { total += Math.max(1, current) * 1000; current = 0; }
+        else return null;
+      }
+      const value = total + current;
+      return decimal ? Number(`${value}.${decimalDigits || '0'}`) : value;
+    }
+    function numberWords(text) {
+      let value = String(text);
+      const wordPattern = /\b(?:zero|oh|half|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|point|dot)\b(?:[\s-]+\b(?:zero|oh|half|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|and|point|dot)\b)*/gi;
+      value = value.replace(/\b(?:a|an)\s+(?=(?:kg|kgs|kilograms?|grams?|gms?|g|litres?|liters?|ltrs?|ltr|ml|millilitres?|milliliters?|packets?|pkts?|packs?|bottles?|boxes?|cartons?|pieces?|pcs?|items?|dozen)\b)/gi, '1 ');
+      value = value.replace(wordPattern, phrase => {
+        const words = phrase.toLowerCase().trim().split(/[\s-]+/).filter(Boolean);
+        const number = wordsToNumber(words);
+        return number === null || !Number.isFinite(number) ? phrase : String(number);
+      });
+      return value
+        .replace(/\b(?:rupees?|rs\.?|inr)\s*(\d)/gi, '₹$1')
+        .replace(/\b(?:packet)\b/gi, 'packets')
+        .replace(/\b(?:piece)\b/gi, 'pieces')
+        .replace(/\s+/g, ' ').trim();
+    }
+    const UNIT_ALIASES = [
+      [/\b(kgs?|kilograms?)\b/i, 'kg'], [/\b(grams?|gms?)\b/i, 'g'],
+      [/\b(litres?|liters?|ltrs?|ltr|l)\b/i, 'litres'], [/\b(millilitres?|milliliters?|mls?)\b/i, 'ml'],
+      [/\b(packets?|pkts?)\b/i, 'packets'], [/\b(packs?)\b/i, 'packs'],
+      [/\b(bottles?)\b/i, 'bottles'], [/\b(boxes|box)\b/i, 'boxes'],
+      [/\b(cartons?)\b/i, 'cartons'], [/\b(jars?)\b/i, 'jars'], [/\b(tins?|cans?)\b/i, 'tins'],
+      [/\b(sachets?)\b/i, 'sachets'], [/\b(pouches?)\b/i, 'pouches'],
+      [/\b(trays?)\b/i, 'trays'], [/\b(cups?)\b/i, 'cups'], [/\b(rolls?)\b/i, 'rolls'],
+      [/\b(bundles?)\b/i, 'bundles'], [/\b(sets?)\b/i, 'sets'],
+      [/\b(dozen|dozens)\b/i, 'dozen'], [/\b(eggs?)\b/i, 'eggs'], [/\b(pieces?|pcs?)\b/i, 'items'], [/\b(items?)\b/i, 'items'],
+      [/\b(lbs?|pounds?)\b/i, 'lb'], [/\b(oz|ounces?)\b/i, 'oz']
+    ];
+    function normalizeUnit(unit) {
+      if (!unit) return 'items';
+      const found = UNIT_ALIASES.find(([re]) => re.test(unit));
+      return found ? found[1] : unit.toLowerCase();
+    }
+    function splitClauses(input) {
+      return input.replace(/\b(i bought|we bought|bought|purchase[d]?|got)\b/gi, '')
+        .split(/[,;]+|\s+and\s+(?=(?:\d|\bone\b|\btwo\b|\bthree\b|\bfour\b|\bfive\b|\ba\b|\ban\b))/i)
+        .map(s => s.trim()).filter(Boolean);
+    }
+    const PRICE_UNIT_PATTERN = 'kilograms?|kgs?|kg|grams?|gms?|g|litres?|liters?|millilitres?|milliliters?|ml|l|lbs?|pounds?|oz|ounces?|packets?|pkts?|packs?|bottles?|boxes?|cartons?|jars?|tins?|cans?|sachets?|pouches?|trays?|cups?|rolls?|bundles?|sets?|dozen|eggs?|pieces?|pcs?|items?';
+    function extractPrice(text) {
+      let rate = null, rateUnit = null, amount = null, cleaned = text;
+      const rateRe = new RegExp('(?:₹|rs\\.?\\s*)?(\\d+(?:\\.\\d{1,2})?)\\s*(?:rupees?\\s*)?(?:per|/)\\s*(' + PRICE_UNIT_PATTERN + ')\\b', 'i');
+      const rm = cleaned.match(rateRe);
+      if (rm) {
+        rate = Number(rm[1]); rateUnit = normalizeUnit(rm[2]);
+        cleaned = cleaned.replace(rm[0], ' ');
+      }
+      // "₹20 each" means a per-count price, not a final purchase total.
+      const eachRe = /(?:\b(?:at|for|cost(?:s|ing)?|paid)\s*)?(?:₹|rs\.?\s*|inr\s*)?(\d+(?:\.\d{1,2})?)\s*(?:(?:rupees?|bucks?)\s*)?(?:each|per item|per piece|a piece)\b/i;
+      if (rate === null) {
+        const em = cleaned.match(eachRe);
+        if (em) { rate = Number(em[1]); rateUnit = 'each'; cleaned = cleaned.replace(em[0], ' '); }
+      }
+      const pricePatterns = [
+        /(?:for|cost(?:s|ing)?|paid|total|at|price|amount|bill|rate)\s*(?:₹|rs\.?\s*|inr\s*)?(\d+(?:\.\d{1,2})?)\s*(?:rupees?|bucks?)?/i,
+        /₹\s*(\d+(?:\.\d{1,2})?)\s*(?:rupees?|bucks?)?/i,
+        /\brs\.?\s*(\d+(?:\.\d{1,2})?)\s*(?:rupees?|bucks?)?/i,
+        /\b(\d+(?:\.\d{1,2})?)\s*(?:rupees?|bucks?)\b/i
+      ];
+      for (const re of pricePatterns) {
+        const m = cleaned.match(re);
+        if (m) { amount = Number(m[1]); cleaned = cleaned.replace(m[0], ' '); break; }
+      }
+      // Natural spoken shorthand: "2 pack milk 40" or "1 kg rice 75".
+      // A final bare number is treated as the purchase total, never a per-unit rate.
+      if (amount === null && rate === null) {
+        const bareTotal = cleaned.match(/(?:^|\s)(?:@\s*)?(\d+(?:\.\d{1,2})?)\s*$/);
+        if (bareTotal) {
+          amount = Number(bareTotal[1]);
+          cleaned = cleaned.slice(0, bareTotal.index).trim();
+        }
+      }
+      return { amount, rate, rateUnit, cleaned };
+    }
+    const QUANTITY_UNIT_PATTERN = 'kilograms?|kgs?|kg|grams?|gms?|g|litres?|liters?|ltrs?|ltr|millilitres?|milliliters?|ml|l|lbs?|pounds?|oz|ounces?|packets?|pkts?|packs?|bottles?|boxes?|cartons?|jars?|tins?|cans?|sachets?|pouches?|trays?|cups?|rolls?|bundles?|sets?|dozen|pieces?|pcs?|items?';
+    const PACK_UNITS = new Set(['packets','packs','bottles','boxes','cartons','jars','tins','sachets','pouches','trays','cups','rolls','bundles','sets']);
+    function extractQuantity(text) {
+      let name = text.trim(), quantity = 1, unit = 'items', packSize = null;
+      let explicitCount = false;
+      const leadingRe = new RegExp('^\\s*(\\d+(?:\\.\\d+)?)\\s*(' + QUANTITY_UNIT_PATTERN + ')?\\s*(?:of\\s+)?(.+)$', 'i');
+      const leading = name.match(leadingRe);
+      if (leading) {
+        explicitCount = true;
+        quantity = Number(leading[1]);
+        if (leading[2]) unit = normalizeUnit(leading[2]);
+        name = leading[3].trim();
+        // Do not confuse the common vegetable name "bottle gourd" with a pack unit.
+        if (unit === 'bottles' && /^gourds?$/i.test(name)) { unit = 'items'; name = `bottle ${name}`; }
+        // "2 packs of 6 bottles of water" and "2 packs of 500 g almonds".
+        if (PACK_UNITS.has(unit)) {
+          const innerRe = new RegExp('^(?:of\\s+)?(\\d+(?:\\.\\d+)?)\\s*(' + QUANTITY_UNIT_PATTERN + ')\\s*(?:(?:of|for)\\s+)?(.*)$', 'i');
+          const inner = name.match(innerRe);
+          if (inner) {
+            const innerUnit = normalizeUnit(inner[2]);
+            packSize = { quantity: Number(inner[1]), unit: innerUnit };
+            name = inner[3].trim() || innerUnit;
+          }
+        }
+      } else {
+        const trailingRe = new RegExp('\\b(\\d+(?:\\.\\d+)?)\\s*(' + QUANTITY_UNIT_PATTERN + ')\\s*$', 'i');
+        const trailing = name.match(trailingRe);
+        if (trailing) {
+          explicitCount = true;
+          quantity = Number(trailing[1]); unit = normalizeUnit(trailing[2]);
+          name = name.slice(0, trailing.index).trim();
+        }
+      }
+      // Accept shorthand such as "packets of biscuits", but do not mistake
+      // product names such as "bottle gourd" for packaging instructions.
+      if (!explicitCount) {
+        const packagePrefix = name.match(/^(packets?|pkts?|packs?|bottles?|boxes?|cartons?|jars?|tins?|cans?|sachets?|pouches?|trays?)\s+of\s+(.+)$/i);
+        if (packagePrefix) { unit = normalizeUnit(packagePrefix[1]); name = packagePrefix[2].trim(); }
+      }
+      name = name.replace(/^\s*(?:of\s+)?/, '').replace(/\b(?:of|each|x)\b/gi, ' ').replace(/\s+/g, ' ');
+      const productName = cleanName(name).replace(/\bmilks\b/gi, 'milk').replace(/\bwaters\b/gi, 'water').replace(/\boils\b/gi, 'oil').replace(/\bsugars\b/gi, 'sugar');
+      return { name: productName, quantity: Number.isFinite(quantity) && quantity > 0 ? quantity : 1, unit, packSize };
+    }
+    function calculateRatePrice(qty, rate, rateUnit) {
+      if (rateUnit === 'each') return qty.quantity * rate;
+      // If the price is quoted per outer pack, use the number of packs.
+      if (qty.packSize && rateUnit === qty.unit) return qty.quantity * rate;
+      let measuredQuantity = qty.quantity;
+      let measuredUnit = qty.unit;
+      if (qty.packSize) {
+        measuredQuantity *= qty.packSize.quantity;
+        measuredUnit = qty.packSize.unit;
+      }
+      const conversions = {
+        kg: { kg: 1, g: 1000, lb: 2.20462262 },
+        g: { g: 1, kg: 0.001, oz: 0.03527396 },
+        lb: { lb: 1, kg: 0.45359237, g: 453.59237 },
+        oz: { oz: 1, g: 28.3495231 },
+        litres: { litres: 1, ml: 1000 },
+        ml: { ml: 1, litres: 0.001 }
+      };
+      const factor = conversions[measuredUnit] && conversions[measuredUnit][rateUnit];
+      if (factor !== undefined) return measuredQuantity * factor * rate;
+      if (measuredUnit === rateUnit) return measuredQuantity * rate;
+      if (!qty.packSize && qty.unit === rateUnit) return qty.quantity * rate;
+      if (qty.unit === 'dozen' && (rateUnit === 'items' || rateUnit === 'eggs')) return qty.quantity * 12 * rate;
+      if (qty.unit === 'items' && rateUnit === 'eggs') return qty.quantity * rate;
+      if (qty.packSize && rateUnit === 'items' && ['items','bottles','pieces'].includes(measuredUnit)) return measuredQuantity * rate;
+      return null;
+    }
+    function parseClause(clause) {
+      let raw = numberWords(clause).replace(/\b(?:please|also|then)\b/gi, ' ').replace(/[!?]/g, ' ').trim();
+      const price = extractPrice(raw);
+      const qty = extractQuantity(price.cleaned.replace(/\b(?:for|at|cost|costing|paid)\b/gi, ' '));
+      if (!qty.name || qty.name.length < 2) return null;
+      let finalPrice = price.amount;
+      if (price.rate !== null) {
+        const calculated = calculateRatePrice(qty, price.rate, price.rateUnit);
+        if (calculated !== null) finalPrice = calculated;
+        else if (price.amount === null) finalPrice = null;
+      }
+      if (finalPrice !== null && (!Number.isFinite(finalPrice) || finalPrice < 0)) finalPrice = null;
+      return { id: uid(), name: qty.name, quantity: qty.quantity, unit: qty.unit, packSize: qty.packSize, price: finalPrice, date: localDateKey(), createdAt: Date.now() + Math.random() };
+    }
+    function parsePurchases(input) {
+      const normalized = numberWords(input);
+      const intelligence = window.TallyToteIntelligence;
+      if (intelligence && typeof intelligence.parse === 'function') {
+        const understood = intelligence.parse(normalized);
+        if (understood.length) return understood;
+      }
+      // Keep the original deterministic parser as a safety net if the model asset is unavailable.
+      return splitClauses(normalized).map(parseClause).filter(Boolean);
+    }
+    function renderEntryPreview() {
+      const raw = $('purchaseInput').value.trim();
+      const panel = $('entryPreview');
+      if (!raw) { panel.hidden = true; panel.innerHTML = ''; return; }
+      const parsed = parsePurchases(raw);
+      if (!parsed.length) {
+        panel.hidden = false;
+        panel.innerHTML = '<div class="preview-head"><span class="preview-title">Purchase preview</span><span class="preview-count">Not recognised yet</span></div><div class="preview-foot">Try a product name with a quantity, for example “2 kg apples for ₹160”. You can still type normally.</div>';
+        return;
+      }
+      const missing = parsed.filter(x => x.price === null).length;
+      const uncertain = parsed.filter(x => x._needsReview).length;
+      panel.hidden = false;
+      const estimatedConversions = parsed.filter(x => x.unitConversion?.estimated).length;
+      const foot = estimatedConversions ? 'Milk kg-to-litre values are estimates using 1.03 kg/L. Original entered weight is shown for reference. ' : '';
+      const billTotal = Number.isFinite(Number(parsed.billTotal)) ? `<div class="preview-bill-total"><span>${parsed.billTotalMatches ? 'Combined bill total confirmed' : 'Combined bill total detected — not assigned to items'}</span><strong>${money(parsed.billTotal)}</strong></div>` : '';
+      const billNeedsItemPrices = Number.isFinite(Number(parsed.billTotal)) && !parsed.billTotalMatches;
+      panel.innerHTML = `<div class="preview-head"><span class="preview-title">What Tally Tote understood</span><span class="preview-count">${parsed.length} item${parsed.length===1?'':'s'}</span></div><div class="preview-lines">${parsed.map(x => `<div class="preview-line"><span>${esc(x.name)} · ${esc(displayQuantity(x))}${x._needsReview ? ' <em class="preview-warning">· check</em>' : ''}</span><strong class="${x.price===null?'preview-warning':''}">${x.price===null?'Price not detected':money(x.price)}</strong></div>`).join('')}</div>${billTotal}<div class="preview-foot">${foot}${billNeedsItemPrices ? 'The combined total is not being guessed across products. Add each item’s own price before saving.' : missing ? `${missing} price${missing===1?' is':'s are'} missing. You can add them later or edit the entry first.` : uncertain ? 'One or more details may be uncertain. Check the quantities and totals above.' : 'Check the quantities and totals above, then add them to today’s list.'}</div>`;
+    }
+    function addPurchases() {
+      const text = $('purchaseInput').value.trim();
+      if (!text) { showToast('Tell me what you bought first.'); $('purchaseInput').focus(); return; }
+      const parsed = parsePurchases(text);
+      if (!parsed.length) { showToast('I could not read that item. Try “2 kg apples for ₹160”.'); return; }
+      if (Number.isFinite(Number(parsed.billTotal)) && !parsed.billTotalMatches) { showToast('Add each item’s price separately so the combined total is not lost.'); $('purchaseInput').focus(); return; }
+      items.push(...parsed.map(({ _confidence, _needsReview, ...item }) => item)); saveItems(); $('purchaseInput').value = ''; renderEntryPreview(); setSpeechStatus('Added to today’s list. Your next purchase is ready.', 'good'); renderHome();
+      const missing = parsed.filter(x => x.price === null).length;
+      showToast(`${parsed.length} purchase${parsed.length===1?'':'s'} added${missing ? ` · ${missing} price${missing===1?'':'s'} to add` : ''}`);
+    }
+    function openEdit(id) {
+      const item = items.find(x => x.id === id); if (!item) return;
+      editingId = id; $('editName').value = item.name; $('editQty').value = item.quantity; $('editUnit').value = item.unit; $('editPrice').value = item.price === null ? '' : item.price;
+      $('editOverlay').classList.add('open'); $('editName').focus();
+    }
+    function saveEdit(event) {
+      event.preventDefault(); const item = items.find(x => x.id === editingId); if (!item) return;
+      const name = $('editName').value.trim(); const qty = Number($('editQty').value); const p = $('editPrice').value.trim();
+      if (!name || !Number.isFinite(qty) || qty <= 0) { showToast('Check the item name and quantity.'); return; }
+      item.name = name; item.quantity = qty; item.unit = $('editUnit').value; item.unitConversion = null; item.price = p === '' ? null : Math.max(0, Number(p));
+      saveItems(); $('editOverlay').classList.remove('open'); editingId = null; renderHome(); if (activeScreen === 'history') renderHistory(); showToast('Purchase updated.');
+    }
+    function discardPurchase(id) {
+      const item = items.find(x => x.id === id);
+      if (!item) return;
+      if (!window.confirm(`Discard “${item.name}” from your purchases?`)) return;
+      items = items.filter(x => x.id !== id);
+      saveItems();
+      renderHome();
+      if (activeScreen === 'history') renderHistory();
+      if ($('allOverlay').classList.contains('open')) openAllPurchases();
+      showToast(`${item.name} removed from your purchases.`);
+    }
+    let discountSelectedIds = new Set();
+    function todayDiscountItems() { return itemsForDate(localDateKey()); }
+    function openDiscountPicker() {
+      const todays = todayDiscountItems();
+      discountSelectedIds = new Set();
+      $('discountPercentInput').value = '';
+      $('discountOverlay').classList.add('open');
+      renderDiscountPicker(todays);
+      $('discountPercentInput').focus();
+    }
+    function renderDiscountPicker(todays = todayDiscountItems()) {
+      const list = $('discountPickerList');
+      if (!todays.length) {
+        list.innerHTML = '<div class="discount-empty">Your purchase list is empty. Add items first, then choose which ones have a discount.</div>';
+        $('discountSelectionStatus').textContent = '0 items available';
+        $('discountSelectAll').disabled = true;
+        updateDiscountPreview();
+        return;
+      }
+      list.innerHTML = todays.map(item => {
+        const canDiscount = item.price !== null && Number.isFinite(Number(item.price));
+        const selected = discountSelectedIds.has(String(item.id));
+        const finalPrice = itemFinalPrice(item);
+        const current = Number(item.discountPercent) > 0 ? `${Number(item.discountPercent).toFixed(2).replace(/\.00$/, '')}% currently applied` : 'No discount yet';
+        return `<button class="discount-choice${selected ? ' selected' : ''}" type="button" data-discount-id="${esc(item.id)}" aria-pressed="${selected}" ${canDiscount ? '' : 'disabled'}><span class="discount-choice-check" aria-hidden="true">✓</span><span class="discount-choice-copy"><span class="discount-choice-name">${esc(item.name)}</span><span class="discount-choice-meta">${esc(displayQuantity(item))} · ${canDiscount ? current : 'Add a price before discounting'}</span></span><span class="discount-choice-price">${canDiscount ? money(finalPrice) : '—'}<small>${canDiscount ? (Number(item.discountPercent) > 0 ? `was ${money(item.price)}` : 'current price') : 'price needed'}</small></span></button>`;
+      }).join('');
+      $('discountSelectAll').disabled = !todays.some(x => x.price !== null && Number.isFinite(Number(x.price)));
+      updateDiscountSelectionStyles();
+      updateDiscountPreview();
+    }
+    function updateDiscountSelectionStyles() {
+      document.querySelectorAll('#discountPickerList .discount-choice').forEach(button => {
+        const selected = discountSelectedIds.has(String(button.dataset.discountId));
+        button.classList.toggle('selected', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+      const eligible = todayDiscountItems().filter(x => x.price !== null && Number.isFinite(Number(x.price)));
+      const selectedCount = discountSelectedIds.size;
+      $('discountSelectionStatus').textContent = `${selectedCount} of ${eligible.length} priced item${eligible.length === 1 ? '' : 's'} selected`;
+      $('discountSelectAll').textContent = eligible.length && selectedCount === eligible.length ? 'Clear selection' : 'Select all';
+    }
+    function updateDiscountPreview() {
+      const raw = $('discountPercentInput').value.trim();
+      const percent = raw === '' ? null : Number(raw);
+      const selected = todayDiscountItems().filter(x => discountSelectedIds.has(String(x.id)) && x.price !== null);
+      if (!selected.length) { $('discountPreview').textContent = 'Select one or more priced items to preview the saving.'; return; }
+      if (percent === null || !Number.isFinite(percent) || percent < 0 || percent > 100) {
+        $('discountPreview').textContent = `${selected.length} item${selected.length === 1 ? '' : 's'} selected. Enter a discount from 0% to 100%.`;
+        return;
+      }
+      const before = selected.reduce((sum, x) => sum + (itemFinalPrice(x) ?? 0), 0);
+      const after = selected.reduce((sum, x) => sum + (discountMath.discountedPrice(x.price, percent) ?? 0), 0);
+      const saving = Math.max(0, Math.round((before - after + Number.EPSILON) * 100) / 100);
+      $('discountPreview').textContent = percent === 0
+        ? `${selected.length} selected item${selected.length === 1 ? '' : 's'} will have their current discount removed.`
+        : `${percent.toFixed(2).replace(/\.00$/, '')}% off ${selected.length} selected item${selected.length === 1 ? '' : 's'} · estimated saving ${money(saving)}.`;
+    }
+    function applySelectedDiscount() {
+      const raw = $('discountPercentInput').value.trim();
+      if (raw === '') { showToast('Enter the discount percentage first.'); $('discountPercentInput').focus(); return; }
+      let percent;
+      try { percent = discountMath.normalizePercent(raw); }
+      catch (_) { showToast('Enter a discount between 0% and 100%.'); $('discountPercentInput').focus(); return; }
+      const selectedIds = [...discountSelectedIds];
+      if (!selectedIds.length) { showToast('Select at least one priced item.'); return; }
+      const beforeItems = todayDiscountItems();
+      items = discountMath.applyDiscount(items, selectedIds, percent);
+      const affected = beforeItems.filter(x => selectedIds.includes(String(x.id)) && x.price !== null).length;
+      saveItems();
+      $('discountOverlay').classList.remove('open');
+      renderHome();
+      if (activeScreen === 'history') renderHistory();
+      showToast(percent === 0 ? `Discount removed from ${affected} item${affected === 1 ? '' : 's'}.` : `${percent}% discount applied to ${affected} item${affected === 1 ? '' : 's'}.`);
+    }
+
+    function getRange(period) {
+      const days = PERIODS[period].days; const now = new Date(); const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+      if (period === 'yesterday') end.setDate(end.getDate()-1);
+      const start = new Date(end); start.setDate(start.getDate() - days + 1);
+      return { start, end, startKey: localDateKey(start), endKey: localDateKey(end), days };
+    }
+    function rangeItems(period) {
+      const range = getRange(period);
+      return items.filter(x => x.date >= range.startKey && x.date <= range.endKey).sort((a,b) => a.date.localeCompare(b.date) || a.createdAt-b.createdAt);
+    }
+    function groupedByDate(list) {
+      const map = new Map();
+      list.forEach(item => { if (!map.has(item.date)) map.set(item.date, []); map.get(item.date).push(item); });
+      return [...map.entries()].sort((a,b) => a[0].localeCompare(b[0])); // earliest first by design
+    }
+    function groupMarkup(key, list) {
+      const missing = countKnown(list);
+      return `<div class="date-group"><div class="date-group-head"><div><div class="date-group-title">${esc(dateLabel(key, {weekday:'short', day:'numeric', month:'short', year:'numeric'}))}</div><div class="date-group-meta">${list.length} item${list.length===1?'':'s'}${missing ? ` · ${missing} without a price` : ''}</div></div><div class="date-group-total">${money(totalOf(list))}</div></div><div class="date-group-items">${list.map(x=>`<span class="date-group-chip">${esc(x.name)} · ${esc(displayQuantity(x))}<button class="discard-inline" type="button" data-discard-id="${esc(x.id)}" aria-label="Discard ${esc(x.name)}" title="Discard purchase">×</button></span>`).join('')}</div></div>`;
+    }
+    function chartData(list, period) {
+      const map = new Map();
+      if (period === 'year') {
+        list.forEach(x => { const key = x.date.slice(0,7); map.set(key, (map.get(key)||0) + (itemFinalPrice(x) ?? 0)); });
+        const now = new Date(); for (let i=11;i>=0;i--) { const d = new Date(now.getFullYear(), now.getMonth()-i, 1); const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; if (!map.has(k)) map.set(k,0); }
+        return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([key,value])=>({key,label: new Date(Number(key.slice(0,4)),Number(key.slice(5,7))-1,1).toLocaleDateString('en-IN',{month:'short'}),value}));
+      }
+      list.forEach(x => map.set(x.date, (map.get(x.date)||0) + (itemFinalPrice(x) ?? 0)));
+      const range = getRange(period);
+      for (let i=0;i<range.days;i++) { const d = new Date(range.start); d.setDate(range.start.getDate()+i); const k=localDateKey(d); if (!map.has(k)) map.set(k,0); }
+      return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([key,value])=>({key,label:fromDateKey(key).toLocaleDateString('en-IN',{day:'numeric',month:'short'}),value}));
+    }
+    function chartMarkup(data) {
+      const max = Math.max(1, ...data.map(x=>x.value));
+      return `<div class="chart-wrap"><div class="bar-chart">${data.map(d=>`<div class="bar-column" title="${esc(d.label)}: ${esc(money(d.value))}"><div class="bar-value">${d.value ? esc(money(d.value).replace('₹','')) : ''}</div><div class="bar-track"><div class="bar-fill" style="height:${Math.max(d.value ? 5 : 2, d.value/max*100)}%"></div></div><div class="bar-label">${esc(d.label)}</div></div>`).join('')}</div></div>`;
+    }
+    function renderHistory() {
+      const period = currentPeriod; const list = rangeItems(period); const range = getRange(period); const total = totalOf(list); const average = total / range.days; const groups = groupedByDate(list);
+      $('periodLabel').textContent = PERIODS[period].label;
+      document.querySelectorAll('.period-option').forEach(btn => btn.classList.toggle('selected', btn.dataset.period===period));
+      if (period === 'today' || period === 'yesterday') {
+        const key = range.endKey; const single = list.filter(x=>x.date===key);
+        $('historyContent').innerHTML = `<div class="history-summary"><div class="summary-card"><div class="stat-label">Total spent · ${esc(PERIODS[period].label.toLowerCase())}</div><div class="stat-value">${money(total)}</div><div class="stat-foot">${list.length} purchase${list.length===1?'':'s'} recorded</div></div><div class="summary-light"><div class="stat-label">Items recorded</div><div class="stat-value">${list.length}</div><div class="stat-foot">${countKnown(list) ? `${countKnown(list)} item prices still need adding` : 'All prices are accounted for'}</div></div></div><div class="history-card"><div class="history-card-head"><div><h2>${esc(period==='today' ? "Today's purchases" : "Yesterday's purchases")}</h2><p>${esc(dateLabel(key,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</p></div><span class="chart-legend">Recorded spend</span></div>${single.length ? `<div class="items-list">${single.map(renderItem).join('')}</div>` : `<div class="history-empty"><strong>No purchases on this date</strong>Your recorded items will appear here.</div>`}</div>`;
+        return;
+      }
+      const data = chartData(list, period); const earliest = groups[0];
+      $('historyContent').innerHTML = `<div class="history-summary"><div class="summary-card"><div class="stat-label">Total spending · ${esc(PERIODS[period].label.toLowerCase())}</div><div class="stat-value">${money(total)}</div><div class="stat-foot">${list.length} purchase${list.length===1?'':'s'} across ${range.days} days</div></div><div class="summary-light"><div class="stat-label">Average per day</div><div class="stat-value">${money(average)}</div><div class="stat-foot">Total spend divided by ${range.days} calendar days</div></div></div><div class="history-card"><div class="history-card-head"><div><h2>Spending overview</h2><p>${esc(dateLabel(range.startKey,{day:'numeric',month:'short'}))} — ${esc(dateLabel(range.endKey,{day:'numeric',month:'short',year:'numeric'}))}</p></div><span class="chart-legend">Amount spent</span></div>${list.length ? chartMarkup(data) : `<div class="history-empty"><strong>No spending to chart yet</strong>Once you record purchases, your spending pattern will show here.</div>`}</div><div class="history-card"><div class="history-card-head"><div><h2>Purchase days</h2><p>${groups.length ? `${groups.length} day${groups.length===1?'':'s'} with recorded purchases · earliest first` : 'Your recorded days will appear here'}</p></div></div>${groups.length ? `<div class="range-preview">${groups.slice(0, period==='year' ? 6 : 5).map(([key,dayItems])=>groupMarkup(key,dayItems)).join('')}</div>${period==='week'||period==='15days'||period==='30days'||period==='year' ? `<div class="more-row"><button class="text-btn" id="moreHistory" type="button">More · View all purchases ↗</button></div>` : ''}` : `<div class="history-empty"><strong>No purchases in this period</strong>Try another date range or add a purchase on Home.</div>`}</div>`;
+      const more = $('moreHistory'); if (more) more.addEventListener('click', openAllPurchases);
+    }
+    function openAllPurchases() {
+      const list = rangeItems(currentPeriod); const groups = groupedByDate(list);
+      $('allTitle').textContent = `All purchases · ${PERIODS[currentPeriod].label}`;
+      $('allSubtitle').textContent = `${list.length} purchase${list.length===1?'':'s'} · ${money(totalOf(list))} total · earliest date first`;
+      $('allGroups').innerHTML = groups.length ? groups.map(([key,dayItems])=>`<section class="all-group"><h3>${esc(dateLabel(key,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))} <span style="color:var(--green);float:right">${money(totalOf(dayItems))}</span></h3>${dayItems.map(x=>`<div class="all-line"><span class="all-line-name">${esc(x.name)} · ${esc(displayQuantity(x))}</span><strong>${x.price===null?'Price missing':money(itemFinalPrice(x))}${x.price!==null && Number(x.discountPercent)>0 ? ` <small class=\"discount-tag\">${Number(x.discountPercent).toFixed(2).replace(/\.00$/, '')}% off</small>` : ''}</strong><button class="discard-inline" type="button" data-discard-id="${esc(x.id)}" aria-label="Discard ${esc(x.name)}" title="Discard purchase">×</button></div>`).join('')}</section>`).join('') : '<div class="history-empty">No purchases recorded in this period.</div>';
+      $('allOverlay').classList.add('open');
+    }
+    let screenSwitching = false;
+    function switchScreen(next) {
+      if (next === activeScreen || screenSwitching) return;
+      const outgoing = activeScreen === 'home' ? $('homeScreen') : $('historyScreen');
+      const incoming = next === 'home' ? $('homeScreen') : $('historyScreen');
+      const enterClass = next === 'history' ? 'enter-from-right' : 'enter-from-left';
+      const exitClass = next === 'history' ? 'exit-left' : 'exit-right';
+      screenSwitching = true;
+      if (next === 'history') renderHistory(); else renderHome();
+      incoming.classList.remove('active','exit-left','exit-right','enter-from-left','enter-from-right');
+      incoming.classList.add(enterClass);
+      void incoming.offsetWidth;
+      requestAnimationFrame(() => {
+        outgoing.classList.remove('active','exit-left','exit-right');
+        outgoing.classList.add(exitClass);
+        incoming.classList.remove(enterClass);
+        incoming.classList.add('active');
+      });
+      activeScreen = next;
+      $('homeNav').classList.toggle('active', next==='home'); $('historyNav').classList.toggle('active', next==='history');
+      $('homeNav').toggleAttribute('aria-current', next==='home'); $('historyNav').toggleAttribute('aria-current', next==='history');
+      $('periodMenu').classList.remove('open'); $('periodTrigger').setAttribute('aria-expanded','false');
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        outgoing.classList.remove(exitClass);
+        outgoing.removeEventListener('transitionend', onTransitionEnd);
+        screenSwitching = false;
+      };
+      const onTransitionEnd = event => {
+        if (event.target === outgoing && event.propertyName === 'transform') finish();
+      };
+      outgoing.addEventListener('transitionend', onTransitionEnd);
+      window.setTimeout(finish, 430);
+    }
+    function setSpeechStatus(message, mode = '') {
+      const node = $('speechStatus');
+      if (!node) return;
+      node.textContent = message;
+      node.classList.toggle('is-live', mode === 'live');
+      node.classList.toggle('is-good', mode === 'good');
+    }
+    let speechFeatureSelected = false;
+    function updateOfflineSpeechWarning() {
+      const warning = $('offlineSpeechWarning');
+      if (!warning) return;
+      warning.classList.toggle('visible', speechFeatureSelected && !navigator.onLine);
+    }
+    window.addEventListener('online', updateOfflineSpeechWarning);
+    window.addEventListener('offline', updateOfflineSpeechWarning);
+    function joinTranscript(base, addition) {
+      const left = String(base || '').trim();
+      const right = String(addition || '').trim();
+      if (!right) return left;
+      if (!left) return right;
+      return `${left.replace(/[\s,;]+$/,'')}, ${right}`;
+    }
+    function resetMicButton(message = 'Voice is ready. Speak naturally, then check the preview before adding.') {
+      micPending = false;
+      isListening = false;
+      speechWanted = false;
+      clearTimeout(speechRestartTimer);
+      $('micButton').disabled = false;
+      $('micButton').classList.remove('listening');
+      $('purchaseInput').classList.remove('listening-input');
+      $('micLabel').textContent = 'Speak purchase';
+      setSpeechStatus(message, '');
+    }
+    function appendSpeechToInput(text) {
+      const input = $('purchaseInput');
+      input.value = joinTranscript(speechBaseText, text);
+      renderEntryPreview();
+    }
+    function createRecognition(SpeechRecognition, sessionId) {
+      if (!speechWanted || sessionId !== speechSessionId) return;
+      const engine = new SpeechRecognition();
+      recognition = engine;
+      engine.lang = $('speechLanguage').value;
+      engine.interimResults = true;
+      engine.continuous = true;
+      engine.maxAlternatives = 3;
+      speechFinalParts = [];
+      speechInterim = '';
+      engine.onstart = () => {
+        if (sessionId !== speechSessionId) return;
+        micPending = false;
+        isListening = true;
+        $('micButton').disabled = false;
+        $('micButton').classList.add('listening');
+        $('purchaseInput').classList.add('listening-input');
+        $('micLabel').textContent = 'Listening · tap to stop';
+        setSpeechStatus('Listening… speak one or more purchases. Tap Stop when you are finished.', 'live');
+      };
+      engine.onresult = event => {
+        if (sessionId !== speechSessionId) return;
+        let interim = '';
+        for (let i = 0; i < event.results.length; i++) {
+          const result = event.results[i];
+          const alternatives = Array.from(result).filter(x => x && x.transcript);
+          const transcript = (alternatives[0]?.transcript || '').trim();
+          if (result.isFinal) speechFinalParts[i] = transcript;
+          else if (transcript) interim += `${transcript} `;
+        }
+        speechInterim = interim.trim();
+        const final = speechFinalParts.filter(Boolean).join(' ').trim();
+        const phrase = [final, speechInterim].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+        appendSpeechToInput(phrase);
+        if (phrase) {
+          speechNoSpeechCount = 0;
+          setSpeechStatus('Text captured. Keep speaking or tap Stop; check the item and price preview below.', 'live');
+        }
+      };
+      engine.onerror = event => {
+        if (sessionId !== speechSessionId) return;
+        const errors = {
+          'not-allowed': 'Microphone access is blocked. Allow Microphone for TallyTote in Chrome site settings, then reload.',
+          'service-not-allowed': 'This browser does not provide its speech service here. Try Chrome on the hosted HTTPS app or use Keyboard mic.',
+          'audio-capture': 'The microphone could not start. Close other apps using it and try again.',
+          'network': 'Speech recognition needs a working internet connection on this device. Use Keyboard mic or type the purchase.',
+          'language-not-supported': 'This speech language is not supported by the browser. Choose another language or use Keyboard mic.',
+          'bad-grammar': 'The browser could not process that speech session. Please try again.',
+          'no-speech': ''
+        };
+        if (event.error === 'no-speech') {
+          speechNoSpeechCount++;
+          if (speechNoSpeechCount >= 3) {
+            speechWanted = false;
+            setSpeechStatus('I did not hear speech. Tap Speak purchase and try again, or use Keyboard mic.', '');
+          }
+          return;
+        }
+        if (event.error === 'aborted') return;
+        speechWanted = false;
+        showToast(errors[event.error] || 'Voice input stopped. You can continue with Keyboard mic or typing.');
+        setSpeechStatus(errors[event.error] || 'Voice input stopped. Use Keyboard mic or type your purchase.', '');
+      };
+      engine.onend = () => {
+        if (sessionId !== speechSessionId) return;
+        const final = speechFinalParts.filter(Boolean).join(' ').trim();
+        const phrase = [final, speechInterim].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+        if (phrase) {
+          speechBaseText = joinTranscript(speechBaseText, phrase);
+          $('purchaseInput').value = speechBaseText;
+          renderEntryPreview();
+        }
+        speechInterim = '';
+        recognition = null;
+        if (speechWanted && speechNoSpeechCount < 3) {
+          isListening = false;
+          speechBaseText = $('purchaseInput').value.trim();
+          setSpeechStatus('Still listening… continue speaking. Tap Stop when finished.', 'live');
+          clearTimeout(speechRestartTimer);
+          speechRestartTimer = setTimeout(() => createRecognition(SpeechRecognition, sessionId), 280);
+        } else {
+          resetMicButton(speechNoSpeechCount >= 3 ? 'No speech detected. Try again or use Keyboard mic.' : ($('purchaseInput').value.trim() ? 'Voice text captured. Check the preview and correct anything that sounds wrong.' : 'Voice is ready. Speak naturally, then check the preview before adding.'));
+          if ($('purchaseInput').value.trim()) $('purchaseInput').focus({ preventScroll: true });
+        }
+      };
+      try { engine.start(); }
+      catch (error) {
+        speechWanted = false;
+        resetMicButton('Voice could not start in this browser. Use Keyboard mic or type your purchase.');
+        showToast('Chrome could not start speech recognition. Try Keyboard mic or open the hosted HTTPS app in Chrome.');
+      }
+    }
+    async function startSpeech() {
+      if (speechWanted || isListening || micPending) {
+        speechWanted = false;
+        clearTimeout(speechRestartTimer);
+        if (recognition) { try { recognition.stop(); } catch (error) { resetMicButton(); } }
+        else resetMicButton('Voice stopped. Check your captured text before adding.');
+        return;
+      }
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        setSpeechStatus('Browser voice recognition is unavailable here. Use Keyboard mic for your phone’s built-in dictation.', '');
+        showToast('Use Keyboard mic: tap it, then tap the microphone on your phone keyboard.');
+        $('purchaseInput').focus();
+        return;
+      }
+      micPending = true;
+      speechWanted = true;
+      speechNoSpeechCount = 0;
+      speechBaseText = $('purchaseInput').value.trim();
+      speechSessionId++;
+      const sessionId = speechSessionId;
+      $('micButton').disabled = true;
+      $('micLabel').textContent = 'Starting…';
+      setSpeechStatus('Connecting to your device speech service…', 'live');
+      // Request permission explicitly when getUserMedia exists. The speech API
+      // can still be attempted on browsers that expose recognition without it.
+      if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
+        let permissionStream = null;
+        try {
+          permissionStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+          try { permissionStream.getTracks().forEach(track => track.stop()); } catch (_) {}
+        } catch (error) {
+          const messages = {
+            NotAllowedError: 'Microphone permission is blocked. In Chrome, open ⋮ → Settings → Site settings → Microphone and allow TallyTote.',
+            PermissionDeniedError: 'Microphone permission is blocked. Allow it in Chrome site settings, then reload.',
+            NotFoundError: 'No microphone was found on this device.',
+            NotReadableError: 'The microphone is busy in another app. Close that app and try again.',
+            SecurityError: 'Microphone access needs a secure HTTPS app page. Open the hosted TallyTote link in Chrome.'
+          };
+          speechWanted = false;
+          resetMicButton(messages[error?.name] || 'The microphone could not be accessed. Check browser permission or use Keyboard mic.');
+          showToast(messages[error?.name] || 'Microphone access failed. Use Keyboard mic or check Chrome permissions.');
+          return;
+        }
+      }
+      if (!speechWanted || sessionId !== speechSessionId) return;
+      createRecognition(SpeechRecognition, sessionId);
+    }
+    function useKeyboardMic() {
+      if (speechWanted && recognition) {
+        speechWanted = false;
+        try { recognition.stop(); } catch (_) { resetMicButton(); }
+      }
+      const input = $('purchaseInput');
+      input.focus();
+      try { input.setSelectionRange(input.value.length, input.value.length); } catch (_) {}
+      setSpeechStatus('Your phone keyboard is open. Tap its microphone to dictate into this box; it uses the keyboard’s own speech service.', 'good');
+      showToast('Tap the microphone on your on-screen keyboard to dictate.');
+    }
+    function toggleReadAloud() {
+      if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+        showToast('Text read-aloud is not supported by this browser.');
+        return;
+      }
+      const synth = window.speechSynthesis;
+      if (synth.speaking || speechSynthesisActive) {
+        synth.cancel();
+        speechSynthesisActive = false;
+        $('readTextLabel').textContent = 'Read aloud';
+        return;
+      }
+      const text = $('purchaseInput').value.trim();
+      if (!text) { showToast('Enter or dictate a purchase first, then use Read aloud.'); return; }
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = $('speechLanguage').value;
+      utterance.rate = 0.94;
+      utterance.pitch = 1;
+      utterance.onstart = () => { speechSynthesisActive = true; $('readTextLabel').textContent = 'Stop reading'; };
+      utterance.onend = utterance.onerror = () => { speechSynthesisActive = false; $('readTextLabel').textContent = 'Read aloud'; };
+      synth.cancel();
+      synth.speak(utterance);
+    }
+
+    let deferredInstallPrompt = null;
+    const installButton = $('installAppButton');
+    function isInstalledMode() {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    }
+    function setInstallButtonVisible(visible) { installButton.hidden = !visible; }
+    function initInstallButton() {
+      if (isInstalledMode()) { setInstallButtonVisible(false); return; }
+      setInstallButtonVisible(true);
+    }
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      if (!isInstalledMode()) setInstallButtonVisible(true);
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      setInstallButtonVisible(false);
+      $('installOverlay').classList.remove('open');
+      showToast('TallyTote installed successfully.');
+    });
+    installButton.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        try {
+          const promptEvent = deferredInstallPrompt;
+          deferredInstallPrompt = null;
+          await promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            setInstallButtonVisible(false);
+            showToast('TallyTote is being installed.');
+          } else {
+            showToast('Install cancelled. You can install TallyTote later.');
+          }
+        } catch (error) {
+          console.warn('TallyTote install prompt could not be opened:', error);
+          $('installOverlay').classList.add('open');
+        }
+      } else {
+        $('installOverlay').classList.add('open');
+      }
+    });
+    initInstallButton();
+
+    // Events
+    $('homeNav').addEventListener('click', () => switchScreen('home'));
+    $('historyNav').addEventListener('click', () => switchScreen('history'));
+    $('brandHome').addEventListener('click', () => switchScreen('home'));
+    $('addButton').addEventListener('click', addPurchases);
+    $('discountTrigger').addEventListener('click', openDiscountPicker);
+    $('discountPickerList').addEventListener('click', (event) => {
+      const choice = event.target.closest('[data-discount-id]');
+      if (!choice || choice.disabled) return;
+      const id = String(choice.dataset.discountId);
+      if (discountSelectedIds.has(id)) discountSelectedIds.delete(id); else discountSelectedIds.add(id);
+      updateDiscountSelectionStyles(); updateDiscountPreview();
+    });
+    $('discountSelectAll').addEventListener('click', () => {
+      const eligible = todayDiscountItems().filter(x => x.price !== null && Number.isFinite(Number(x.price)));
+      if (discountSelectedIds.size === eligible.length) discountSelectedIds.clear();
+      else discountSelectedIds = new Set(eligible.map(x => String(x.id)));
+      updateDiscountSelectionStyles(); updateDiscountPreview();
+    });
+    $('discountPercentInput').addEventListener('input', updateDiscountPreview);
+    $('discountPercentInput').addEventListener('keydown', (event) => { if (event.key === 'Enter') applySelectedDiscount(); });
+    $('applyDiscountButton').addEventListener('click', applySelectedDiscount);
+    $('purchaseInput').addEventListener('input', renderEntryPreview);
+    $('purchaseInput').addEventListener('keydown', (event) => { if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') addPurchases(); });
+    $('micButton').addEventListener('click', () => { speechFeatureSelected = true; updateOfflineSpeechWarning(); startSpeech(); });
+    $('keyboardVoiceButton').addEventListener('click', () => { speechFeatureSelected = false; updateOfflineSpeechWarning(); useKeyboardMic(); });
+    $('readTextButton').addEventListener('click', toggleReadAloud);
+    $('editForm').addEventListener('submit', saveEdit);
+    $('deletePurchase').addEventListener('click', () => { const item = items.find(x => x.id === editingId); if (!item) return; if (!window.confirm(`Delete ${item.name} from your purchases?`)) return; items = items.filter(x => x.id !== editingId); saveItems(); $('editOverlay').classList.remove('open'); editingId = null; renderHome(); if (activeScreen === 'history') renderHistory(); showToast('Purchase removed.'); });
+    $('todayItems').addEventListener('click', (event) => { const button = event.target.closest('.edit-item'); if (button) openEdit(button.closest('.item-card').dataset.id); });
+    $('historyContent').addEventListener('click', (event) => { const button = event.target.closest('.edit-item'); if (button) openEdit(button.closest('.item-card').dataset.id); });
+    const handleDiscardClick = (event) => {
+      const button = event.target.closest('.discard-item, [data-discard-id]');
+      if (!button) return;
+      event.preventDefault();
+      const id = button.dataset.discardId || button.closest('.item-card')?.dataset.id;
+      if (id) discardPurchase(id);
+    };
+    $('todayItems').addEventListener('click', handleDiscardClick);
+    $('historyContent').addEventListener('click', handleDiscardClick);
+    $('allGroups').addEventListener('click', handleDiscardClick);
+    document.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button || button.disabled) return;
+      const kind = button.id === 'addButton' ? 'add' : button.id === 'micButton' ? 'mic' : button.classList.contains('discard-item') || button.classList.contains('discard-inline') ? 'remove' : ['homeNav','historyNav','brandHome'].includes(button.id) ? 'nav' : 'tap';
+      playUiSound(kind);
+    }, true);
+    document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => $(btn.dataset.close).classList.remove('open')));
+    document.querySelectorAll('.overlay').forEach(overlay => overlay.addEventListener('click', (event) => { if (event.target === overlay) overlay.classList.remove('open'); }));
+    $('periodTrigger').addEventListener('click', () => { const open = $('periodMenu').classList.toggle('open'); $('periodTrigger').setAttribute('aria-expanded', String(open)); });
+    $('periodMenu').addEventListener('click', (event) => { const button = event.target.closest('[data-period]'); if (!button) return; currentPeriod = button.dataset.period; $('periodMenu').classList.remove('open'); $('periodTrigger').setAttribute('aria-expanded','false'); renderHistory(); });
+    document.querySelectorAll('.example-chip').forEach(btn => btn.addEventListener('click', () => { const input = $('purchaseInput'); input.value = input.value.trim() ? `${input.value.trim()}, ${btn.dataset.example}` : btn.dataset.example; renderEntryPreview(); input.focus(); }));
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') document.querySelectorAll('.overlay.open').forEach(x=>x.classList.remove('open')); });
+    const refreshVisibleScreens = () => { if (document.hidden) return; renderHome(); if (activeScreen === 'history') renderHistory(); };
+    document.addEventListener('visibilitychange', refreshVisibleScreens);
+    window.addEventListener('focus', refreshVisibleScreens);
+
+    renderHome();
+    renderEntryPreview();
+    const engineStatus = $('engineStatus');
+    if (window.TallyToteIntelligence) {
+      window.TallyToteIntelligence.ready.then(() => {
+        if (!engineStatus) return;
+        const status = window.TallyToteIntelligence.getStatus();
+        engineStatus.innerHTML = status.ready ? '<span class="online-dot"></span> Local intelligence ready' : '<span class="online-dot"></span> Built-in parser ready';
+        engineStatus.classList.toggle('engine-fallback', !status.ready);
+        if ($('purchaseInput').value.trim()) renderEntryPreview();
+      });
+    }
+    updateOfflineSpeechWarning();
+    // Splash dismissal is handled by the independent four-second boot timer above.
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(error => console.warn('TallyTote offline cache unavailable:', error));
+  })();
+  </script>
+</body>
+</html>
